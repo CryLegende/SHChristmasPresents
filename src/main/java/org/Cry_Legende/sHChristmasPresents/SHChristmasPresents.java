@@ -312,7 +312,7 @@ public final class SHChristmasPresents extends JavaPlugin {
                 Son son = Son.lire(s.getString(cle));
                 if (son != null) {
                     lus.put(cle, son);
-                } else if (!s.getString(cle, "").isBlank()) {
+                } else if (!Son.muet(s.getString(cle))) {
                     getLogger().warning("sons." + cle + " : son inconnu");
                 }
             }
@@ -448,6 +448,14 @@ public final class SHChristmasPresents extends JavaPlugin {
         Son son = sons.get(cle);
         if (son != null && joueur != null) {
             son.jouer(joueur);
+        }
+    }
+
+    /** Son du monde (cadeaux du village), entendu par ceux qui sont autour. */
+    public void son(String cle, org.bukkit.Location lieu) {
+        Son son = sons.get(cle);
+        if (son != null && lieu != null && lieu.getWorld() != null) {
+            son.jouer(lieu);
         }
     }
 

@@ -625,23 +625,61 @@ retour:
   commandes:
     - "give {joueur} cake 1"
 
-# Sons, chacun lié à une action ou un message : « NOM [volume] [hauteur] », ou clé (minecraft:...). Vide = muet.
+# Sons : « NOM [volume] [hauteur] » (nom de l'enum Sound ou clé minecraft:...). Vide ou none = muet. Chaque son n'est
+# entendu que par le joueur concerné, sauf les sons du monde (village-apparition, village-boule, village-ouverture*).
 sons:
-  porte: "ENTITY_PLAYER_LEVELUP 0.7 1.4"
-  porte-speciale: "UI_TOAST_CHALLENGE_COMPLETE 0.8 1"
+  # Porte du calendrier ouverte
+  porte: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Porte spéciale du calendrier ouverte
+  porte-speciale: "UI_TOAST_CHALLENGE_COMPLETE 0.5 1"
+  # Action refusée (pas assez de Flocons, porte fermée, boutique fermée, clicker immobile...)
   refus: "ENTITY_VILLAGER_NO 0.6 1"
-  achat: "ENTITY_EXPERIENCE_ORB_PICKUP 1 1"
-  offrande: "BLOCK_AMETHYST_BLOCK_CHIME 1 1.2"
-  tampon: "BLOCK_NOTE_BLOCK_CHIME 1 1.5"
-  carte-complete: "UI_TOAST_CHALLENGE_COMPLETE 1 1"
-  cadeau-envoye: "ENTITY_ITEM_PICKUP 1 1"
-  cadeau-recu: "BLOCK_NOTE_BLOCK_BELL 1 1.2"
-  cadeau-ouvert: "ENTITY_PLAYER_LEVELUP 0.7 1.6"
-  petit-cadeau: "ENTITY_ITEM_PICKUP 0.8 1.4"
-  petit-cadeau-ouvert: "BLOCK_NOTE_BLOCK_CHIME 0.8 1.8"
-  drop: "ENTITY_CHICKEN_EGG 1 1.4"
-  retour: "UI_TOAST_IN 1 1"
-  recap: "ITEM_BOOK_PAGE_TURN 1 1"
+  # Achat fait dans la boutique
+  achat: "ENTITY_EXPERIENCE_ORB_PICKUP 0.35 1.2"
+  # Flocons offerts au sapin
+  offrande: "ENTITY_EXPERIENCE_ORB_PICKUP 0.35 1.2"
+  # Nouveau rang de contributeur du sapin
+  rang: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Bouton retour du menu du sapin
+  menu-retour: "ITEM_BOOK_PAGE_TURN 0.8 1"
+  # Tampon de la carte de Noël obtenu
+  tampon: "BLOCK_NOTE_BLOCK_HARP 0.5 1.2"
+  # Carte de Noël complète
+  carte-complete: "UI_TOAST_CHALLENGE_COMPLETE 0.5 1"
+  # Cadeau envoyé à un joueur (/cadeau)
+  cadeau-envoye: "ENTITY_EXPERIENCE_ORB_PICKUP 0.35 1.2"
+  # Cadeau reçu d'un joueur
+  cadeau-recu: "BLOCK_NOTE_BLOCK_PLING 0.6 1.5"
+  # Cadeau d'un joueur ouvert
+  cadeau-ouvert: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Petit cadeau de l'île trouvé
+  petit-cadeau: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Petit cadeau de l'île ouvert
+  petit-cadeau-ouvert: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Cadeau tombé attrapé
+  drop: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Retour d'un joueur absent depuis longtemps
+  retour: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Livre « Mon Noël » donné à la connexion
+  recap: "BLOCK_NOTE_BLOCK_HARP 0.5 1.2"
+  # Niveau gagné au bonhomme de neige clicker
+  clicker-niveau: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Cadeau du village qui apparaît (son du monde)
+  village-apparition: "ENTITY_CHICKEN_EGG 0.6 0.5"
+  # Boule de neige magique lancée sur un cadeau (son du monde)
+  village-boule: "ENTITY_SNOWBALL_THROW 0.5 0.4"
+  # Clic à mains nues sur un cadeau du village (le message explique la boule magique)
+  village-main-nue: "BLOCK_NOTE_BLOCK_HARP 0.5 1.2"
+  # Cadeau du village ouvert, premier son du monde
+  village-ouverture: "ENTITY_CHICKEN_EGG 1 1"
+  # Cadeau du village ouvert, second son du monde
+  village-ouverture-cristal: "BLOCK_AMETHYST_BLOCK_BREAK 1 0.5"
+  # Cadeau commun ouvert, entendu seulement par celui qui l'ouvre (village-<rareté> pour une autre rareté)
+  village-commun: "ENTITY_EXPERIENCE_ORB_PICKUP 0.35 1.2"
+  # Cadeau rare ouvert, entendu seulement par celui qui l'ouvre
+  village-rare: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Cadeau doré ouvert, entendu seulement par celui qui l'ouvre
+  village-dore: "UI_TOAST_CHALLENGE_COMPLETE 0.5 1"
 
 # ---------------------------------------------------------------- cadeaux du village et clicker
 
@@ -704,7 +742,8 @@ village:
 clicker:
   echelle: 1.0
   max-cps: 6
-  son: BLOCK_SNOW_BREAK
+  # Son d'un clic sur le bonhomme (jeu, très fréquent) : « NOM [volume] [hauteur] », vide ou none = muet
+  son: "BLOCK_SNOW_BREAK 0.5 1.5"
   # Clics pour le niveau 1, multipliés par multiplicateur-clics à chaque niveau.
   clics-niveau-1: 50
   multiplicateur-clics: 1.5

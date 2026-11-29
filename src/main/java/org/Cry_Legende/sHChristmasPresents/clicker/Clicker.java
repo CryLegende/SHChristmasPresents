@@ -11,7 +11,6 @@ import org.Cry_Legende.sHChristmasPresents.stockage.Base;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
@@ -88,8 +87,7 @@ public final class Clicker implements Listener {
     }
 
     public void configurer() {
-        Sound s = Son.sound(plugin.getConfig().getString("clicker.son", "BLOCK_SNOW_BREAK"));
-        sonClic = s == null ? null : new Son(s, 0.5f, 1.5f);
+        sonClic = Son.lire(plugin.getConfig().getString("clicker.son", "BLOCK_SNOW_BREAK 0.5 1.5"), 0.5f, 1.5f);
         barre = plugin.messages().brut("clicker.barre");
         sousTitre = plugin.messages().brut("clicker.sous-titre");
         niveauTexte = plugin.messages().brut("clicker.niveau");
@@ -418,7 +416,7 @@ public final class Clicker implements Listener {
                 d.immobiles++;
             }
             if (d.immobiles >= maxImmobiles) {
-                joueur.playSound(ici, Sound.ENTITY_VILLAGER_NO, 1f, 1f);
+                plugin.son("refus", joueur);
                 joueur.showTitle(Title.title(Component.empty(), MiniMessage.miniMessage().deserialize(antiAfk),
                         Title.Times.times(Duration.ZERO, Duration.ofMillis(1000), Duration.ofMillis(500))));
                 return false;
@@ -488,7 +486,7 @@ public final class Clicker implements Listener {
             }
             joueur.sendMessage(MiniMessage.miniMessage().deserialize(niveauTexte.replace("%level%", String.valueOf(niveau))
                     .replace("%amount%", String.valueOf(recompense(niveau)))));
-            joueur.playSound(joueur.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
+            plugin.son("clicker-niveau", joueur);
         }
         plugin.carte().niveauClicker(joueur.getUniqueId(), joueur.getName(), niveau);
     }

@@ -13,7 +13,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -238,7 +237,7 @@ public final class CadeauxVillage implements Listener {
         actifs.add(cadeau);
         scene.ajouter(cadeau);
         Location ici = new Location(monde, place[0], place[1], place[2]);
-        monde.playSound(ici, Sound.ENTITY_CHICKEN_EGG, 0.6f, 0.5f);
+        plugin.son("village-apparition", ici);
         monde.spawnParticle(Particle.CLOUD, ici.clone().add(0, 0.4, 0), 5, 0.2, 0.2, 0.2, 0.03);
         plugin.debug("Cadeau " + rarete + " (" + modele.nom + ") en " + ici.toVector());
     }
@@ -503,7 +502,7 @@ public final class CadeauxVillage implements Listener {
             lancees.put(boule.getUniqueId(), boule);
             visees.put(boule.getUniqueId(), cadeau);
             joueur.swingMainHand();
-            joueur.getWorld().playSound(joueur.getLocation(), Sound.ENTITY_SNOWBALL_THROW, 0.5f, 0.4f);
+            plugin.son("village-boule", joueur.getLocation());
             return;
         }
         long maintenant = System.currentTimeMillis();
@@ -513,7 +512,7 @@ public final class CadeauxVillage implements Listener {
         }
         explications.put(joueur.getUniqueId(), maintenant + 4000L);
         plugin.messages().envoyer(joueur, "village.a-la-main");
-        joueur.playSound(joueur.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 0.7f, 0.8f);
+        plugin.son("village-main-nue", joueur);
     }
 
     private void rendreBoule(Player joueur) {
@@ -550,9 +549,10 @@ public final class CadeauxVillage implements Listener {
         };
         monde.spawnParticle(Particle.DUST, position.clone().add(0, 0.6, 0), 24, 0.45, 0.45, 0.45, new Particle.DustOptions(couleur, 1.4f));
         monde.spawnParticle(Particle.SNOWFLAKE, position.clone().add(0, 0.8, 0), 10, 0.3, 0.3, 0.3, 0.05);
-        monde.playSound(position, Sound.ENTITY_CHICKEN_EGG, 1f, 1f);
-        monde.playSound(position, Sound.BLOCK_AMETHYST_BLOCK_BREAK, 1f, 0.5f);
-        monde.playSound(position, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.4f);
+        plugin.son("village-ouverture", position);
+        plugin.son("village-ouverture-cristal", position);
+        // Le résultat n'est entendu que par celui qui a ouvert le cadeau, selon la rareté
+        plugin.son(plugin.getConfig().isString("sons.village-" + cadeau.rarete) ? "village-" + cadeau.rarete : "village-commun", joueur);
         recompenser(joueur, cadeau.rarete, position);
     }
 
