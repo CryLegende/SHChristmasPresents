@@ -54,21 +54,29 @@ retard reste dans sa marge.
 Une annonce périodique (`annonce:`) rappelle l'évènement dans le chat ; un article de la boutique peut attendre sa date de
 mise en vente (`des:`) ; la première visite du monde du village lance `carte.commandes-premiere-visite`.
 
-Utilisé sur : **Opale** (un seul serveur, rien à synchroniser). Demande **packetevents**.
+Utilisé sur : **Opale**.
+
+Le plugin ne tourne que sur un serveur : rien n'est à synchroniser.
+
+## Dépendances
+
+- Obligatoires : `packetevents`
+- Optionnelles : `PlaceholderAPI`, `PlayerPoints`
 
 ## Commandes
 
-| Commande | Description | Permission |
-|---|---|---|
-| `/calendrier` (`/avent`) | Calendrier de l'Avent | `shchristmaspresents.use` |
-| `/carte` | Carte de Noël | `shchristmaspresents.use` |
-| `/sapin [offrir <nombre>]` | Grand Sapin, offrandes | `shchristmaspresents.use` |
-| `/flocons` | Solde, gains du jour, reste avant chaque plafond | `shchristmaspresents.use` |
-| `/cadeau <joueur> <montant>` | Offrir des Flocons à un joueur | `shchristmaspresents.use` |
+| Commande | Alias | Description | Permission |
+|---|---|---|---|
+| `/calendrier` | `/avent` | Calendrier de l'Avent | `shchristmaspresents.use` |
+| `/carte` | — | Carte de Noël | `shchristmaspresents.use` |
+| `/sapin [offrir <nombre>]` | — | Grand Sapin, offrandes | `shchristmaspresents.use` |
+| `/flocons` | — | Solde, gains du jour, reste avant chaque plafond | `shchristmaspresents.use` |
+| `/cadeau <joueur> <montant>` | — | Offrir des Flocons à un joueur | `shchristmaspresents.use` |
+| `/shchristmaspresents <sous-commande>` | `/xmas`, `/scp` | Administration de l'évènement de Noël | `shchristmaspresents.admin.<sous-commande>` |
 
-Administration : `/shchristmaspresents` (alias `/xmas`, `/scp`), une permission `shchristmaspresents.admin.<sous-commande>`
-par sous-commande, toutes sous `shchristmaspresents.admin` (op par défaut). Tout marche depuis la console sauf
-`setregion`, `createclicker` et `removeclicker`.
+Chaque sous-commande de `/shchristmaspresents` a sa permission `shchristmaspresents.admin.<sous-commande>`, toutes sous
+`shchristmaspresents.admin` (op par défaut). Tout marche depuis la console sauf `setregion`, `createclicker` et
+`removeclicker`.
 
 | Sous-commande | Description |
 |---|---|
@@ -87,6 +95,31 @@ par sous-commande, toutes sous `shchristmaspresents.admin` (op par défaut). Tou
 | `horloge <AAAA-MM-JJTHH:MM\|reel>` | Horloge de test (`test.horloge-autorisee`) |
 | `bilan` | Bilan dans `bilan-<date>.yml` et en console |
 | `tous [monde] <commande>` | Une commande console par joueur en ligne (`{joueur}`) |
+
+## Permissions
+
+| Permission | Description | Par défaut |
+|---|---|---|
+| `shchristmaspresents.use` | Commandes joueur de Noël (`/calendrier`, `/carte`, `/sapin`, `/flocons`, `/cadeau`). | `true` |
+| `shchristmaspresents.village.acces` | Entrer dans le village de Noël quand il est fermé (préparation). | `op` |
+| `shchristmaspresents.admin` | Toutes les sous-commandes de `/shchristmaspresents`. | `op` |
+| `shchristmaspresents.admin.give` | Donner des boules de neige magiques avec `/shchristmaspresents give`. | `op` |
+| `shchristmaspresents.admin.setregion` | Définir un coin de la zone des cadeaux avec `/shchristmaspresents setregion`. | `op` |
+| `shchristmaspresents.admin.createclicker` | Placer un bonhomme de neige clicker avec `/shchristmaspresents createclicker`. | `op` |
+| `shchristmaspresents.admin.removeclicker` | Retirer un bonhomme de neige clicker avec `/shchristmaspresents removeclicker`. | `op` |
+| `shchristmaspresents.admin.listclickers` | Lister les bonhommes de neige clicker avec `/shchristmaspresents listclickers`. | `op` |
+| `shchristmaspresents.admin.reload` | Recharger la configuration avec `/shchristmaspresents reload`. | `op` |
+| `shchristmaspresents.admin.info` | Voir où en est un joueur avec `/shchristmaspresents info`. | `op` |
+| `shchristmaspresents.admin.flocons` | Verser des Flocons avec `/shchristmaspresents flocons`. | `op` |
+| `shchristmaspresents.admin.multiplicateur` | Lancer un multiplicateur de Flocons avec `/shchristmaspresents multiplicateur`. | `op` |
+| `shchristmaspresents.admin.compteur` | Augmenter un compteur de la carte avec `/shchristmaspresents compteur`. | `op` |
+| `shchristmaspresents.admin.tampon` | Accorder un tampon de la carte avec `/shchristmaspresents tampon`. | `op` |
+| `shchristmaspresents.admin.acheter` | Acheter un article de la boutique pour un joueur avec `/shchristmaspresents acheter`. | `op` |
+| `shchristmaspresents.admin.sapin` | Régler le Grand Sapin avec `/shchristmaspresents sapin`. | `op` |
+| `shchristmaspresents.admin.drop` | Lancer une pluie de cadeaux avec `/shchristmaspresents drop`. | `op` |
+| `shchristmaspresents.admin.horloge` | Régler l'horloge de test avec `/shchristmaspresents horloge`. | `op` |
+| `shchristmaspresents.admin.bilan` | Écrire le bilan de l'évènement avec `/shchristmaspresents bilan`. | `op` |
+| `shchristmaspresents.admin.tous` | Lancer une commande pour chaque joueur en ligne avec `/shchristmaspresents tous`. | `op` |
 
 ## Placeholders
 
@@ -125,14 +158,14 @@ plugins/SHChristmasPresents/
 └── models/          modèles BDEngine des cadeaux du village
 </pre>
 
-Depuis la 2.2.2 : `connexion` (message du jour à la connexion, une fois par jour et par joueur, commandes par phase),
+Réglages utiles : `connexion` (message du jour à la connexion, une fois par jour et par joueur, commandes par phase),
 `liste-commandes-autres` (commandes d'autres plugins, comme le menu `/noel`, retirées de la liste du client hors de
 l'évènement), `possede` sur un article de la boutique (permission que l'article donne : un joueur qui l'a déjà le voit
 obtenu). Les Flocons de bienvenue partent à la 1re case ou à la 1re visite du monde de Noël, au plus `comptes-par-ip`
 comptes d'une même connexion.
 
-Les vrais bonhommes de neige des versions 1.x à 2.0 (`snowmen.yml`) sont remplacés à leur chargement : leur place passe
-dans `bonhommes.yml`, l'entité est retirée et son chunk n'est plus gardé chargé.
+Les vrais bonhommes de neige d'un ancien format (`snowmen.yml`) sont remplacés à leur chargement : leur place passe
+dans `bonhommes.yml`, l'entité est retirée et son chunk est relâché.
 
 ## Données
 
@@ -154,7 +187,7 @@ changer `annee` repart de zéro sans rien effacer, l'année précédente reste e
 | `shxmas_actions` | Actions datées et paliers du sapin déjà lancés |
 | `shxmas_etat` | Réglages de l'évènement (cible du sapin, multiplicateur, médianes des fenêtres) |
 
-Au premier démarrage, l'ancien `playerdata.yml` du clicker (Noël 2025) est repris une fois dans `shxmas_clicker` sous
+Un ancien `playerdata.yml` du clicker, s'il est présent au démarrage, est repris une fois dans `shxmas_clicker` sous
 l'année 2025.
 
 Toutes les données de l'année sont lues au démarrage et tenues en mémoire ; chaque changement est écrit en file, dans
