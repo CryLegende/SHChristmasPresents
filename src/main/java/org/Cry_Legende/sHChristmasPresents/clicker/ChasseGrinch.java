@@ -546,7 +546,7 @@ final class ChasseGrinch {
             if (b <= 0 || j == null) {
                 continue;
             }
-            plugin.boules().donner(j, b);
+            plugin.boules().gagner(j, b);
             total += b;
             joueurs++;
             m.envoyer(j, attrapeLe ? "grinch.gain-attrape" : "grinch.gain-fuite", "{coups}", String.valueOf(p.coups),

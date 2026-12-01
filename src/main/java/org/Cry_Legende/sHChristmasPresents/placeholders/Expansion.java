@@ -274,6 +274,9 @@ public final class Expansion extends PlaceholderExpansion {
             case "clicks" -> {
                 return Integer.toString(plugin.clicker().clics(uuid));
             }
+            case "boules_gagnees" -> {
+                return Integer.toString(plugin.boules().gagnees(uuid));
+            }
             case "clicks_jour" -> {
                 return Integer.toString(plugin.clicker().clicsJour(uuid));
             }

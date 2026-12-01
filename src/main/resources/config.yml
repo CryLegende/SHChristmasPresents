@@ -79,6 +79,7 @@
 #   article_<id>_achats      Achats du joueur.                   article_<id>_limite     « 1 par jour, 3/10 achetées ».
 #   cadeaux_envoyes_jour     Cadeaux offerts aujourd'hui.        ile_jour                Petits cadeaux trouvés aujourd'hui.
 #   clicks, level            Clics et niveau au bonhomme de neige clicker.   clicks_jour   Clics d'aujourd'hui.
+#   boules_gagnees           Boules magiques gagnées en jouant depuis le démarrage (tournoi « Bataille de boules »).
 #
 # Commandes de la config : lancées depuis la console, {joueur} = pseudo, {uuid}. Actions datées : {date}, {annee}, {id}.
 # Tous les textes sont dans messages.yml.

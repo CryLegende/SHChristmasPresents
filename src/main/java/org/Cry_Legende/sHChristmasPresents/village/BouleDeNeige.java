@@ -21,6 +21,8 @@ public final class BouleDeNeige implements Listener {
 
     private final SHChristmasPresents plugin;
     private final NamespacedKey cle;
+    /** Boules gagnées par joueur depuis le démarrage (lu par le tournoi, plusieurs fils : map concurrente). */
+    private final java.util.Map<java.util.UUID, Integer> gagnees = new java.util.concurrent.ConcurrentHashMap<>();
 
     public BouleDeNeige(SHChristmasPresents plugin) {
         this.plugin = plugin;
@@ -56,6 +58,24 @@ public final class BouleDeNeige implements Listener {
         if (event.getProjectile() instanceof Snowball boule && est(event.getItemStack())) {
             boule.getPersistentDataContainer().set(cle, PersistentDataType.BYTE, (byte) 1);
         }
+    }
+
+    /**
+     * Boules gagnées en jouant (paliers du clicker, boule dorée, Grinch) : données comme {@link #donner}, et ajoutées au
+     * total que lit le tournoi « Bataille de boules » (%shchristmaspresents_boules_gagnees%). Ni le /give du staff ni
+     * une boule rendue après un cooldown n'y entrent.
+     */
+    public void gagner(org.bukkit.entity.Player joueur, int nombre) {
+        if (nombre <= 0) {
+            return;
+        }
+        gagnees.merge(joueur.getUniqueId(), nombre, Integer::sum);
+        donner(joueur, nombre);
+    }
+
+    /** Boules gagnées depuis le démarrage du serveur (le tournoi ne lit que les écarts, un redémarrage ne retire rien). */
+    public int gagnees(java.util.UUID uuid) {
+        return gagnees.getOrDefault(uuid, 0);
     }
 
     /** /shchristmaspresents give : en ligne seulement. */

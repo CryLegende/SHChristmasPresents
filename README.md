@@ -166,6 +166,7 @@ Chaque sous-commande de `/shchristmaspresents` a sa permission `shchristmasprese
 | `article_<id>_ligne`, `_peut`, `_prix`, `_achats`, `_limite` | Boutique |
 | `cadeaux_envoyes_jour`, `ile_jour` | Cadeaux offerts, petits cadeaux trouvés aujourd'hui |
 | `clicks`, `clicks_jour`, `level` | Clicker |
+| `boules_gagnees` | Boules de neige magiques gagnées en jouant (paliers du clicker, boule dorée, Grinch) depuis le démarrage du serveur, pour le tournoi « Bataille de boules » de SHFastTournament (ni le `give` du staff ni une boule rendue n'y comptent) |
 | `tempete` | « Tempête de neige, encore 7:12 » pendant une tempête, sinon « Prochaine tempête à 16 h 40 » (messages.yml) |
 
 Le détail de chaque commande, permission, placeholder et réglage est en tête de [config.yml](src/main/resources/config.yml).

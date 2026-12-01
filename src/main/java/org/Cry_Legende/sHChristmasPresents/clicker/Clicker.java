@@ -865,7 +865,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
             int montant = recompense(niveau);
             total += montant;
             if (joueur.isOnline() && montant > 0) {
-                plugin.boules().donner(joueur, montant);
+                plugin.boules().gagner(joueur, montant);
             }
             if (estPalier(niveau)) {
                 palier = niveau;
@@ -1096,7 +1096,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
             modifies.add(uuid);
         }
         if (g.boules() > 0) {
-            plugin.boules().donner(joueur, g.boules());
+            plugin.boules().gagner(joueur, g.boules());
         }
         String cleGain = g.boules() > 0 ? "clicker.doree.gain-boules" : "clicker.doree.gain-clics";
         Component sousTitre = m.texte(cleGain, "{boules}", String.valueOf(g.boules()), "{clics}", Textes.nombre(g.clics()));
