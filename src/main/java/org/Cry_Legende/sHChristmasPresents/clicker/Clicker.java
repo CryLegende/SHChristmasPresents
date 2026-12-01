@@ -4,25 +4,27 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
 import org.Cry_Legende.sHChristmasPresents.SHChristmasPresents;
-import org.Cry_Legende.sHChristmasPresents.commun.Joueurs;
+import org.Cry_Legende.sHChristmasPresents.commun.Console;
+import org.Cry_Legende.sHChristmasPresents.commun.Messages;
 import org.Cry_Legende.sHChristmasPresents.commun.Particules;
 import org.Cry_Legende.sHChristmasPresents.commun.Son;
+import org.Cry_Legende.sHChristmasPresents.commun.Textes;
 import org.Cry_Legende.sHChristmasPresents.rendu.Scene;
 import org.Cry_Legende.sHChristmasPresents.stockage.Base;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.NamespacedKey;
 import org.bukkit.scheduler.BukkitTask;
+import org.joml.Vector3f;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,32 +33,77 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Bonhommes de neige clicker (1.1) : chaque clic compte, chaque niveau donne des boules de neige magiques. Clics et
- * niveau par année dans shxmas_clicker (écrits en lot toutes les minutes). Les clics arrivent sur le fil du monde :
- * données par joueur verrouillées, récompenses de niveau sur le fil principal.
+ * Bonhommes de neige clicker (2.4) : chaque clic compte, chaque niveau donne des boules de neige magiques. Le bonhomme
+ * réveillé de chaque joueur compte double, la tempête de chaque heure aussi, une boule dorée apparaît de temps en temps
+ * à côté du bonhomme cliqué, un cadeau tombe tous les quelques niveaux, et le son monte pendant une série. Clics et
+ * niveau par année dans shxmas_clicker (écrits en lot toutes les minutes). Les clics arrivent sur le fil principal
+ * (la scène les y renvoie) ; les données d'un joueur restent verrouillées pendant leur mise à jour, les placeholders
+ * les lisant d'ailleurs.
  */
-public final class Clicker implements Listener {
+public final class Clicker implements Listener, Bonhomme.Ecoute {
 
     /** Ancien playerdata.yml : clics de Noël 2025, repris une fois dans la base sous cette année. */
     private static final int ANNEE_PLAYERDATA = 2025;
+    /** Niveaux gagnés au plus en un clic (les suivants viennent aux clics d'après). */
+    private static final int NIVEAUX_PAR_CLIC = 5;
 
     static final class Donnees {
         volatile int clics;
         volatile int niveau;
-        volatile java.time.LocalDate jour;
+        volatile LocalDate jour;
         volatile int clicsJour;
         Location derniere;
         int immobiles;
+        int serie;
+        long dernierMs;
+        int depuisDoree;
+        volatile String pseudo;
+        LocalDate jourPlace;
+        int meilleurePlace;
+        long classementVuMs;
+    }
+
+    /** Un gain de la boule dorée : poids, clics comptés et boules gagnés, titre (« », super, jackpot). */
+    record Gain(double poids, int clics, int boules, String titre) {
+    }
+
+    record Reglages(int maxCps, int immobiles, double distanceMin,
+                    double niveau1, double multiplicateur, int maxParNiveau, int bascule,
+                    int boulesBase, int boulesParNiveau, int boulesMax, boolean chatChaqueNiveau,
+                    int boulesVolantes, boolean danse,
+                    int palierDepuis, int palierPas, List<List<String>> palierCommandes,
+                    long seriePauseMs, String gamme, int clicsParNote, float hauteurDepart, int[] notes,
+                    Son cloche, float clocheDepart,
+                    boolean reveilActif, int multReveil, int reveilMin, int reveilMax, int reveilInactif, int couleurReveil,
+                    Son sonReveil, Particules particulesReveil,
+                    boolean doreeActif, int doreeChance, int doreeGarantie, int doreeDuree, double doreeDistMin,
+                    double doreeDistMax, double doreeHautMin, double doreeHautMax, float doreeTaille, int doreeCouleur,
+                    List<Gain> gains, Son sonDoree, Son sonAttrape, Particules particulesAttrape,
+                    int places, Son sonVolee) {
+    }
+
+    private static final class Reveil {
+        int index;
+        long jusqua;
+        long dernierClic;
+    }
+
+    record Place(UUID uuid, String pseudo, int clics) {
     }
 
     private final SHChristmasPresents plugin;
@@ -70,13 +117,22 @@ public final class Clicker implements Listener {
     private final ModeleBonhomme modele = new ModeleBonhomme();
     private final List<Bonhomme> bonhommes = new ArrayList<>();
     private final File fichierBonhommes;
+    private final Tempete tempete;
+    private final Map<UUID, Reveil> reveils = new HashMap<>();
+    private final Map<UUID, BouleDoree> dorees = new HashMap<>();
+    private final List<BouleDoree> departs = new ArrayList<>();
+    private final List<BouleVolante> volantes = new ArrayList<>();
+    private volatile List<Place> top = List.of();
+    private long topCalculeMs;
     private BukkitTask ecriture;
+    private BukkitTask tache;
     private volatile Son sonClic;
     private volatile Particules particules = Particules.AUCUNE;
     private volatile String barre;
-    private volatile String sousTitre;
     private volatile String niveauTexte;
     private volatile String antiAfk;
+    private volatile Reglages reglages;
+    private volatile Bonhomme.Reglages reglagesBonhommes = Bonhomme.Reglages.DEFAUT;
 
     public Clicker(SHChristmasPresents plugin, Base base, int annee, Scene scene) {
         this.plugin = plugin;
@@ -85,17 +141,121 @@ public final class Clicker implements Listener {
         this.scene = scene;
         this.cle = new NamespacedKey(plugin, "clicker_snowman");
         this.fichierBonhommes = new File(plugin.getDataFolder(), "bonhommes.yml");
+        this.tempete = new Tempete(plugin, scene, bonhommes, this::apresTempete);
     }
 
+    // ---- réglages
+
     public void configurer() {
-        sonClic = Son.lire(plugin.getConfig().getString("clicker.son", "BLOCK_SNOW_BREAK 0.5 1.5"), 0.5f, 1.5f);
-        particules = Particules.lire(plugin.getConfig().getStringList("clicker.particules"), plugin.getLogger(),
-                "config.yml, clicker.particules");
+        FileConfiguration c = plugin.getConfig();
+        java.util.logging.Logger log = plugin.getLogger();
+        sonClic = Son.lire(c.getString("clicker.son", "BLOCK_SNOW_BREAK 0.5 1.5"), 0.5f, 1.5f);
+        particules = Particules.lire(c.getStringList("clicker.particules"), log, "config.yml, clicker.particules");
         barre = plugin.messages().brut("clicker.barre");
-        sousTitre = plugin.messages().brut("clicker.sous-titre");
         niveauTexte = plugin.messages().brut("clicker.niveau");
         antiAfk = plugin.messages().brut("clicker.anti-afk");
+        double niveau1 = c.getDouble("clicker.clics-niveau-1", 50);
+        double mult = c.getDouble("clicker.multiplicateur-clics", 1.5);
+        int maxParNiveau = Math.max(0, c.getInt("clicker.clics-max-par-niveau", 0));
+        List<List<String>> palierCommandes = new ArrayList<>();
+        for (Object o : c.getList("clicker.paliers.recompenses", List.of())) {
+            if (o instanceof List<?> l) {
+                List<String> cmds = new ArrayList<>();
+                for (Object x : l) {
+                    cmds.add(String.valueOf(x));
+                }
+                palierCommandes.add(List.copyOf(cmds));
+            } else if (o != null) {
+                palierCommandes.add(List.of(String.valueOf(o)));
+            }
+        }
+        List<Gain> gains = new ArrayList<>();
+        for (Map<?, ?> m : c.getMapList("clicker.boule-doree.gains")) {
+            double poids = nombre(m.get("poids"), 0);
+            if (poids > 0) {
+                gains.add(new Gain(poids, (int) nombre(m.get("clics"), 0), (int) nombre(m.get("boules"), 0),
+                        m.get("titre") == null ? "" : String.valueOf(m.get("titre")).trim().toLowerCase(Locale.ROOT)));
+            }
+        }
+        int[] notes = c.getIntegerList("clicker.gamme.notes").stream().mapToInt(Integer::intValue).toArray();
+        reglages = new Reglages(
+                c.getInt("clicker.max-cps", 6),
+                c.getInt("clicker.anti-afk.clics-immobiles", 100),
+                c.getDouble("clicker.anti-afk.distance-min", 0.4),
+                niveau1, mult, maxParNiveau, bascule(niveau1, mult, maxParNiveau),
+                c.getInt("clicker.boules-base", 1), c.getInt("clicker.boules-par-niveau", 1),
+                c.getInt("clicker.boules-max", 192), c.getBoolean("clicker.chat-chaque-niveau", true),
+                Math.max(0, c.getInt("clicker.fete.boules-volantes", 6)), c.getBoolean("clicker.fete.danse", true),
+                c.getInt("clicker.paliers.depuis", 25), Math.max(0, c.getInt("clicker.paliers.tous-les", 5)),
+                List.copyOf(palierCommandes),
+                Math.round(c.getDouble("clicker.serie.pause-max-secondes", 1.5) * 1000),
+                c.getString("clicker.gamme.mode", "neige").trim().toLowerCase(Locale.ROOT),
+                Math.max(1, c.getInt("clicker.gamme.clics-par-note", 4)),
+                (float) c.getDouble("clicker.gamme.hauteur-depart", 0.8),
+                notes.length == 0 ? new int[]{0} : notes,
+                Son.lire(c.getString("clicker.gamme.cloche", "BLOCK_NOTE_BLOCK_CHIME 0.3"), 0.3f, 1f),
+                (float) c.getDouble("clicker.gamme.cloche-hauteur-depart", 0.5),
+                c.getBoolean("clicker.reveille.actif", true),
+                Math.max(1, c.getInt("clicker.reveille.multiplicateur", 2)),
+                Math.max(5, c.getInt("clicker.reveille.duree-min-secondes", 30)),
+                Math.max(5, c.getInt("clicker.reveille.duree-max-secondes", 60)),
+                Math.max(10, c.getInt("clicker.reveille.inactif-secondes", 120)),
+                couleur(c.getString("clicker.reveille.couleur"), 0xFFC400),
+                Son.lire(c.getString("clicker.reveille.son-changement", "BLOCK_NOTE_BLOCK_BELL 1 1.4")),
+                Particules.lire(c.getStringList("clicker.reveille.particules"), log, "config.yml, clicker.reveille.particules"),
+                c.getBoolean("clicker.boule-doree.actif", true),
+                c.getInt("clicker.boule-doree.chance", 400),
+                c.getInt("clicker.boule-doree.garantie-clics", 700),
+                (int) Math.round(Math.max(1, c.getDouble("clicker.boule-doree.duree-secondes", 3)) * 20),
+                c.getDouble("clicker.boule-doree.distance-min", 0.9), c.getDouble("clicker.boule-doree.distance-max", 1.4),
+                c.getDouble("clicker.boule-doree.hauteur-min", 0.9), c.getDouble("clicker.boule-doree.hauteur-max", 1.9),
+                (float) c.getDouble("clicker.boule-doree.taille", 0.32),
+                couleur(c.getString("clicker.boule-doree.couleur"), 0xFFAA00),
+                List.copyOf(gains),
+                Son.lire(c.getString("clicker.boule-doree.son-apparition", "BLOCK_AMETHYST_BLOCK_CHIME 1 1.6")),
+                Son.lire(c.getString("clicker.boule-doree.son-attrape", "ENTITY_EXPERIENCE_ORB_PICKUP 0.8 1.2")),
+                Particules.lire(c.getStringList("clicker.boule-doree.particules-attrape"), log, "config.yml, clicker.boule-doree.particules-attrape"),
+                Math.max(1, c.getInt("clicker.classement.places", 3)),
+                Son.lire(c.getString("clicker.fete.son-boule", "ENTITY_ITEM_PICKUP 0.4 1.6")));
+        Messages m = plugin.messages();
+        reglagesBonhommes = new Bonhomme.Reglages(
+                Math.max(20, (int) Math.round(c.getDouble("clicker.vivant.suivi-secondes", 5) * 20)),
+                (float) c.getDouble("clicker.vivant.angle-max", 60),
+                Math.max(200, (int) Math.round(c.getDouble("clicker.vivant.sommeil-secondes", 60) * 20)),
+                Math.max(1, c.getInt("clicker.vivant.agite-clics-par-seconde", 8)),
+                c.getDouble("clicker.saut.distance-autres", 24),
+                Math.max(4, c.getInt("clicker.saut.intervalle-autres-ticks", 30)),
+                Messages.legacy(m.brut("clicker.vivant.z")));
+        for (Bonhomme b : bonhommes) {
+            b.regler(reglagesBonhommes);
+        }
+        tempete.configurer(c.getConfigurationSection("tempete"));
     }
+
+    private static double nombre(Object o, double defaut) {
+        if (o instanceof Number n) {
+            return n.doubleValue();
+        }
+        try {
+            return o == null ? defaut : Double.parseDouble(String.valueOf(o).trim());
+        } catch (NumberFormatException e) {
+            return defaut;
+        }
+    }
+
+    private static int couleur(String texte, int defaut) {
+        if (texte == null) {
+            return defaut;
+        }
+        String t = texte.trim().replace("#", "");
+        try {
+            return Integer.parseInt(t, 16) & 0xFFFFFF;
+        } catch (NumberFormatException e) {
+            return defaut;
+        }
+    }
+
+    // ---- données
 
     public void charger(Connection connexion) throws SQLException {
         try (PreparedStatement r = connexion.prepareStatement("SELECT uuid, clics, niveau, jour, clics_jour FROM shxmas_clicker WHERE annee = ?")) {
@@ -116,8 +276,9 @@ public final class Clicker implements Listener {
 
     /**
      * Démarrage : bonhommes de bonhommes.yml (montrés par paquets), écriture toutes les minutes, reprise unique de
-     * playerdata.yml. Les vrais bonhommes de neige des versions 1.x à 2.0 (snowmen.yml) sont remplacés à leur chargement :
-     * leur place passe dans bonhommes.yml, l'entité est retirée et son chunk n'est plus gardé chargé.
+     * playerdata.yml, tâche de chaque tick (tempête, bonhomme réveillé, boules dorées et boules qui volent). Les vrais
+     * bonhommes de neige des versions 1.x à 2.0 (snowmen.yml) sont remplacés à leur chargement : leur place passe dans
+     * bonhommes.yml, l'entité est retirée et son chunk n'est plus gardé chargé.
      */
     public void demarrer() {
         bonhommes.clear();
@@ -137,6 +298,9 @@ public final class Clicker implements Listener {
         });
         if (ecriture == null) {
             ecriture = Bukkit.getScheduler().runTaskTimer(plugin, this::ecrire, 1200L, 1200L);
+        }
+        if (tache == null) {
+            tache = Bukkit.getScheduler().runTaskTimer(plugin, this::tic, 1L, 1L);
         }
         reprendreAncienFichier();
     }
@@ -161,8 +325,8 @@ public final class Clicker implements Listener {
     private void ajouter(Location l) {
         float echelle = (float) plugin.getConfig().getDouble("clicker.echelle", 1.0);
         int portee = plugin.getConfig().getInt("clicker.portee", 64);
-        Bonhomme b = new Bonhomme(l.getWorld(), l.getX(), l.getY(), l.getZ(), l.getYaw(), echelle, portee, modele,
-                this::clicBonhomme);
+        Bonhomme b = new Bonhomme(l.getWorld(), l.getX(), l.getY(), l.getZ(), l.getYaw(), echelle, portee, modele, this);
+        b.regler(reglagesBonhommes);
         bonhommes.add(b);
         scene.ajouter(b);
     }
@@ -264,7 +428,7 @@ public final class Clicker implements Listener {
                     r.setString(2, (String) ligne[0]);
                     r.setInt(3, (Integer) ligne[1]);
                     r.setInt(4, (Integer) ligne[2]);
-                    r.setDate(5, ligne[3] == null ? null : java.sql.Date.valueOf((java.time.LocalDate) ligne[3]));
+                    r.setDate(5, ligne[3] == null ? null : java.sql.Date.valueOf((LocalDate) ligne[3]));
                     r.setInt(6, (Integer) ligne[4]);
                     r.addBatch();
                 }
@@ -278,6 +442,24 @@ public final class Clicker implements Listener {
             ecriture.cancel();
             ecriture = null;
         }
+        if (tache != null) {
+            tache.cancel();
+            tache = null;
+        }
+        tempete.arreter();
+        for (BouleDoree b : dorees.values()) {
+            scene.retirer(b);
+        }
+        dorees.clear();
+        for (BouleDoree b : departs) {
+            scene.retirer(b);
+        }
+        departs.clear();
+        for (BouleVolante b : volantes) {
+            scene.retirer(b);
+        }
+        volantes.clear();
+        reveils.clear();
         ecrire();
     }
 
@@ -303,17 +485,45 @@ public final class Clicker implements Listener {
         return donnees.containsKey(uuid);
     }
 
+    /**
+     * Clics cumulés pour atteindre ce niveau : clics-niveau-1 × multiplicateur^(niveau-1), chaque niveau coûtant au plus
+     * clics-max-par-niveau de plus que le précédent (0 = sans limite).
+     */
     public int clicsRequis(int niveau) {
-        FileConfiguration c = plugin.getConfig();
-        double base_ = c.getDouble("clicker.clics-niveau-1", 50);
-        double multiplicateur = c.getDouble("clicker.multiplicateur-clics", 1.5);
-        return (int) Math.max(1, base_ * Math.pow(multiplicateur, niveau - 1));
+        Reglages r = reglages;
+        if (niveau <= 0) {
+            return 0;
+        }
+        if (r.maxParNiveau() <= 0 || niveau < r.bascule()) {
+            return cumul(r.niveau1(), r.multiplicateur(), niveau);
+        }
+        long total = cumul(r.niveau1(), r.multiplicateur(), r.bascule() - 1) + (long) (niveau - r.bascule() + 1) * r.maxParNiveau();
+        return (int) Math.min(Integer.MAX_VALUE, total);
     }
 
-    private int recompense(int niveau) {
-        FileConfiguration c = plugin.getConfig();
-        int montant = c.getInt("clicker.boules-base", 1) + niveau * c.getInt("clicker.boules-par-niveau", 1);
-        return Math.min(montant, c.getInt("clicker.boules-max", 192));
+    private static int cumul(double niveau1, double multiplicateur, int niveau) {
+        if (niveau <= 0) {
+            return 0;
+        }
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(1, niveau1 * Math.pow(multiplicateur, niveau - 1)));
+    }
+
+    /** Premier niveau dont le coût (écart avec le précédent) atteint max ; au-delà, chaque niveau coûte max. */
+    static int bascule(double niveau1, double multiplicateur, int max) {
+        if (max <= 0) {
+            return Integer.MAX_VALUE;
+        }
+        for (int n = 1; n < 10_000; n++) {
+            if ((long) cumul(niveau1, multiplicateur, n) - cumul(niveau1, multiplicateur, n - 1) >= max) {
+                return n;
+            }
+        }
+        return Integer.MAX_VALUE;
+    }
+
+    public int recompense(int niveau) {
+        Reglages r = reglages;
+        return Math.max(0, Math.min(r.boulesBase() + niveau * r.boulesParNiveau(), r.boulesMax()));
     }
 
     // ---- bonhommes (fil principal)
@@ -342,6 +552,7 @@ public final class Clicker implements Listener {
         }
         scene.retirer(cible);
         bonhommes.remove(cible);
+        reveils.clear();
         sauverBonhommes();
         return true;
     }
@@ -381,38 +592,106 @@ public final class Clicker implements Listener {
         }
     }
 
-    // ---- clics (fil du monde)
+    // ---- tempête (commande du staff, placeholders)
 
-    /** Clic sur la zone d'un bonhomme (fil principal) : il saute, le clic compte. */
-    private void clicBonhomme(Bonhomme bonhomme, Player joueur) {
-        Location tete = bonhomme.position().add(0, 1.6 * bonhomme.echelle(), 0);
-        if (clic(joueur, tete)) {
-            bonhomme.sauter(scene.tick());
-        }
+    public void tempeteForcer(int minutes) {
+        tempete.forcer(minutes);
     }
+
+    public void tempeteStopper() {
+        tempete.stopper();
+    }
+
+    public boolean tempeteActive() {
+        return tempete.active();
+    }
+
+    /** Fin de la tempête en cours, ou null. */
+    public java.time.ZonedDateTime tempeteFin() {
+        return tempete.fin();
+    }
+
+    /** Début de la prochaine tempête, ou null. */
+    public java.time.ZonedDateTime tempeteProchaine() {
+        return tempete.prochaine(plugin.horloge().maintenant());
+    }
+
+    private void apresTempete() {
+        annoncerClassement(tempete.joueursDuMonde());
+    }
+
+    // ---- chaque tick
+
+    private void tic() {
+        long t = scene.tick();
+        tempete.tic(t);
+        if (t % 10 == 0) {
+            ticReveils();
+        }
+        Iterator<Map.Entry<UUID, BouleDoree>> it = dorees.entrySet().iterator();
+        while (it.hasNext()) {
+            BouleDoree b = it.next().getValue();
+            if (b.finie(t) || Bukkit.getPlayer(b.proprietaire()) == null) {
+                it.remove();
+                departs.add(b);
+            }
+        }
+        departs.removeIf(b -> {
+            if (b.partir(t)) {
+                scene.retirer(b);
+                return true;
+            }
+            return false;
+        });
+        volantes.removeIf(v -> {
+            if (v.arrivee(t)) {
+                scene.retirer(v);
+                Player p = Bukkit.getPlayer(v.proprietaire());
+                Son son = reglages.sonVolee();
+                if (p != null && son != null) {
+                    p.playSound(p.getLocation(), son.son(), son.volume(),
+                            son.hauteur() * (0.9f + ThreadLocalRandom.current().nextFloat() * 0.2f));
+                }
+                return true;
+            }
+            return false;
+        });
+    }
+
+    // ---- clics
 
     @EventHandler
     public void onDepart(PlayerQuitEvent event) {
-        derniersClics.remove(event.getPlayer().getUniqueId());
+        UUID uuid = event.getPlayer().getUniqueId();
+        derniersClics.remove(uuid);
+        plugin.sync(() -> reveils.remove(uuid));
     }
 
-    /** Un clic : vrai s'il a compté (ni anti-AFK, ni trop rapide). */
-    private boolean clic(Player joueur, Location tete) {
-        FileConfiguration c = plugin.getConfig();
+    @Override
+    public void montre(Bonhomme bonhomme, Player joueur) {
+        Reveil rv = reveils.get(joueur.getUniqueId());
+        if (rv != null && rv.index < bonhommes.size() && bonhommes.get(rv.index) == bonhomme) {
+            bonhomme.lueurEcharpe(joueur, true, reglages.couleurReveil());
+        }
+    }
+
+    /** Clic sur la zone d'un bonhomme (fil principal) : s'il compte, le bonhomme saute et tout ce qui suit le clic a lieu. */
+    @Override
+    public void clic(Bonhomme bonhomme, Player joueur) {
+        Reglages r = reglages;
         UUID uuid = joueur.getUniqueId();
         Donnees d = donnees.computeIfAbsent(uuid, k -> new Donnees());
-        int niveauAtteint = -1;
-        int clics;
-        int niveau;
+        List<Integer> niveaux = new ArrayList<>(2);
+        int gain;
+        int serie;
+        boolean reveille = estReveille(uuid, bonhomme);
         synchronized (d) {
-            double seuil = c.getDouble("clicker.anti-afk.distance-min", 0.4);
-            int maxImmobiles = c.getInt("clicker.anti-afk.clics-immobiles", 100);
             Location ici = joueur.getLocation();
             boolean bouge = d.derniere == null || !Objects.equals(d.derniere.getWorld(), ici.getWorld());
             if (!bouge) {
                 double dx = ici.getX() - d.derniere.getX();
                 double dz = ici.getZ() - d.derniere.getZ();
-                bouge = dx * dx + dz * dz > seuil * seuil;
+                bouge = dx * dx + dz * dz > r.distanceMin() * r.distanceMin();
             }
             if (bouge) {
                 d.immobiles = 0;
@@ -420,78 +699,518 @@ public final class Clicker implements Listener {
             } else {
                 d.immobiles++;
             }
-            if (d.immobiles >= maxImmobiles) {
+            if (d.immobiles >= r.immobiles()) {
                 plugin.son("refus", joueur);
                 joueur.showTitle(Title.title(Component.empty(), MiniMessage.miniMessage().deserialize(antiAfk),
                         Title.Times.times(Duration.ZERO, Duration.ofMillis(1000), Duration.ofMillis(500))));
-                return false;
+                return;
             }
             long maintenant = System.currentTimeMillis();
-            long intervalle = 1000L / Math.max(1, c.getInt("clicker.max-cps", 6));
+            long intervalle = 1000L / Math.max(1, r.maxCps());
             Long dernier = derniersClics.get(uuid);
             if (dernier != null && maintenant - dernier < intervalle) {
-                return false;
+                return;
             }
             derniersClics.put(uuid, maintenant);
-            d.clics++;
-            java.time.LocalDate aujourdhui = plugin.horloge().aujourdhui();
-            if (!aujourdhui.equals(d.jour)) {
-                d.jour = aujourdhui;
-                d.clicsJour = 0;
-            }
-            d.clicsJour++;
-            if (d.clics >= clicsRequis(d.niveau + 1)) {
-                d.niveau++;
-                niveauAtteint = d.niveau;
-            }
-            clics = d.clics;
-            niveau = d.niveau;
+            d.serie = d.dernierMs > 0 && maintenant - d.dernierMs <= r.seriePauseMs() ? d.serie + 1 : 1;
+            d.dernierMs = maintenant;
+            d.pseudo = joueur.getName();
+            gain = (reveille ? r.multReveil() : 1) * tempete.multiplicateur();
+            ajouterClics(d, gain, niveaux);
+            serie = d.serie;
         }
         modifies.add(uuid);
+        jouerClic(joueur, serie, r);
+        particules.jouerPour(joueur, bonhomme.tete());
+        bonhomme.clique(joueur);
+        reveilApresClic(joueur, r);
+        doreeApresClic(joueur, d, bonhomme, r);
+        afficherBarre(joueur, d, gain);
+        classementApresClic(joueur, d);
+        if (!niveaux.isEmpty()) {
+            monter(joueur, niveaux, bonhomme);
+        }
+    }
+
+    /** Ajoute des clics comptés et note les niveaux atteints (données verrouillées par l'appelant). */
+    private void ajouterClics(Donnees d, int gain, List<Integer> niveaux) {
+        d.clics = (int) Math.min(Integer.MAX_VALUE, (long) d.clics + gain);
+        LocalDate aujourdhui = plugin.horloge().aujourdhui();
+        if (!aujourdhui.equals(d.jour)) {
+            d.jour = aujourdhui;
+            d.clicsJour = 0;
+        }
+        d.clicsJour = (int) Math.min(Integer.MAX_VALUE, (long) d.clicsJour + gain);
+        while (niveaux.size() < NIVEAUX_PAR_CLIC && d.clics >= clicsRequis(d.niveau + 1)) {
+            d.niveau++;
+            niveaux.add(d.niveau);
+        }
+    }
+
+    /** Son du clic : la note monte pendant une série (gamme: neige ou cloche dans config.yml). */
+    private void jouerClic(Player joueur, int serie, Reglages r) {
         Son son = sonClic;
-        if (son != null) {
-            son.jouer(joueur);
-        }
-        particules.jouer(tete);
-        String requis = String.valueOf(clicsRequis(niveau + 1));
-        String[] remplacements = {"%clicks%", String.valueOf(clics), "%required%", requis, "%level%", String.valueOf(niveau),
-                "%next_reward%", String.valueOf(recompense(niveau + 1))};
-        joueur.sendActionBar(MiniMessage.miniMessage().deserialize(remplacer(barre, remplacements)));
-        if (sousTitre != null && !sousTitre.isEmpty()) {
-            joueur.showTitle(Title.title(Component.empty(), MiniMessage.miniMessage().deserialize(remplacer(sousTitre, remplacements)),
-                    Title.Times.times(Duration.ZERO, Duration.ofMillis(500), Duration.ofMillis(250))));
-        }
-        if (niveauAtteint > 0) {
-            int atteint = niveauAtteint;
-            plugin.sync(() -> monter(joueur, atteint));
-        }
-        return true;
-    }
-
-    private static String remplacer(String texte, String[] remplacements) {
-        String out = texte == null ? "" : texte;
-        for (int i = 0; i + 1 < remplacements.length; i += 2) {
-            out = out.replace(remplacements[i], remplacements[i + 1]);
-        }
-        return out;
-    }
-
-    /** Niveau atteint (fil principal) : boules de neige, message, tampon de la carte. */
-    private void monter(Player joueur, int niveau) {
-        if (joueur.isOnline()) {
-            ItemStack boules = plugin.boules().creer(1);
-            int montant = recompense(niveau);
-            while (montant > 0) {
-                int lot = Math.min(64, montant);
-                ItemStack pile = boules.clone();
-                pile.setAmount(lot);
-                Joueurs.donner(joueur, pile);
-                montant -= lot;
+        int note = r.notes()[Math.min(r.notes().length - 1, (serie - 1) / r.clicsParNote())];
+        Location ici = joueur.getLocation();
+        switch (r.gamme()) {
+            case "neige" -> {
+                if (son != null) {
+                    joueur.playSound(ici, son.son(), son.volume(), hauteur(r.hauteurDepart(), note));
+                }
             }
-            joueur.sendMessage(MiniMessage.miniMessage().deserialize(niveauTexte.replace("%level%", String.valueOf(niveau))
-                    .replace("%amount%", String.valueOf(recompense(niveau)))));
+            case "cloche" -> {
+                if (son != null) {
+                    son.jouer(joueur);
+                }
+                if (r.cloche() != null) {
+                    joueur.playSound(ici, r.cloche().son(), r.cloche().volume(), hauteur(r.clocheDepart(), note));
+                }
+            }
+            default -> {
+                if (son != null) {
+                    son.jouer(joueur);
+                }
+            }
+        }
+    }
+
+    static float hauteur(float depart, int demiTons) {
+        return (float) Math.max(0.5, Math.min(2.0, depart * Math.pow(2, demiTons / 12.0)));
+    }
+
+    private void afficherBarre(Player joueur, Donnees d, int gain) {
+        int niveau = d.niveau;
+        Messages m = plugin.messages();
+        String mult = gain > 1 ? m.brut("clicker.barre-multiplicateur", "%x%", String.valueOf(gain)) : "";
+        String cadeau = estPalier(niveau + 1) ? m.brut("clicker.barre-cadeau", "%gift%", nomPalier(niveau + 1)) : "";
+        String texte = Messages.remplacer(barre == null ? "" : barre,
+                "%clicks%", Textes.nombre(d.clics), "%required%", Textes.nombre(clicsRequis(niveau + 1)),
+                "%level%", String.valueOf(niveau), "%next_reward%", String.valueOf(recompense(niveau + 1)),
+                "%mult%", mult, "%gift%", cadeau);
+        joueur.sendActionBar(MiniMessage.miniMessage().deserialize(texte));
+    }
+
+    // ---- niveaux et paliers
+
+    boolean estPalier(int niveau) {
+        Reglages r = reglages;
+        return r.palierPas() > 0 && !r.palierCommandes().isEmpty() && niveau >= r.palierDepuis()
+                && (niveau - r.palierDepuis()) % r.palierPas() == 0;
+    }
+
+    private int indexPalier(int niveau) {
+        Reglages r = reglages;
+        return Math.floorMod((niveau - r.palierDepuis()) / r.palierPas(), r.palierCommandes().size());
+    }
+
+    String nomPalier(int niveau) {
+        List<String> noms = plugin.messages().lignes("clicker.paliers.noms");
+        if (noms.isEmpty()) {
+            return "";
+        }
+        return noms.get(Math.min(noms.size() - 1, indexPalier(niveau)));
+    }
+
+    /** Prochain palier après ce niveau, ou -1. */
+    int prochainPalier(int niveau) {
+        Reglages r = reglages;
+        if (r.palierPas() <= 0 || r.palierCommandes().isEmpty()) {
+            return -1;
+        }
+        if (niveau < r.palierDepuis()) {
+            return r.palierDepuis();
+        }
+        return r.palierDepuis() + ((niveau - r.palierDepuis()) / r.palierPas() + 1) * r.palierPas();
+    }
+
+    /** Niveaux atteints (fil principal) : boules, fête, paliers, tampon de la carte. */
+    private void monter(Player joueur, List<Integer> niveaux, Bonhomme bonhomme) {
+        Reglages r = reglages;
+        Messages m = plugin.messages();
+        int total = 0;
+        int palier = -1;
+        for (int niveau : niveaux) {
+            int montant = recompense(niveau);
+            total += montant;
+            if (joueur.isOnline() && montant > 0) {
+                plugin.boules().donner(joueur, montant);
+            }
+            if (estPalier(niveau)) {
+                palier = niveau;
+                Console.executer(plugin.getLogger(), r.palierCommandes().get(indexPalier(niveau)), "{joueur}", joueur.getName(),
+                        "{uuid}", joueur.getUniqueId().toString());
+            }
+            plugin.carte().niveauClicker(joueur.getUniqueId(), joueur.getName(), niveau);
+        }
+        if (!joueur.isOnline()) {
+            return;
+        }
+        int dernier = niveaux.get(niveaux.size() - 1);
+        String boules = String.valueOf(total);
+        if (palier > 0) {
+            String cadeau = nomPalier(palier);
+            joueur.showTitle(Title.title(m.texte("clicker.palier.titre", "{niveau}", String.valueOf(palier)),
+                    m.texte("clicker.palier.sous-titre", "{boules}", boules, "{cadeau}", cadeau),
+                    Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(500))));
+            m.envoyer(joueur, "clicker.palier.chat", "{niveau}", String.valueOf(palier), "{boules}", boules, "{cadeau}", cadeau);
+            plugin.son("clicker-palier", joueur);
+        } else {
+            int prochain = prochainPalier(dernier);
+            String cle = prochain > 0 ? "clicker.fete.sous-titre" : "clicker.fete.sous-titre-sans-palier";
+            joueur.showTitle(Title.title(m.texte("clicker.fete.titre", "{niveau}", String.valueOf(dernier)),
+                    m.texte(cle, "{boules}", boules, "{palier}", String.valueOf(prochain),
+                            "{reste}", String.valueOf(Math.max(0, prochain - dernier))),
+                    Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1400), Duration.ofMillis(400))));
+            if (r.chatChaqueNiveau() && niveauTexte != null && !niveauTexte.isEmpty()) {
+                joueur.sendMessage(MiniMessage.miniMessage().deserialize(niveauTexte.replace("%level%", String.valueOf(dernier))
+                        .replace("%amount%", boules)));
+            }
             plugin.son("clicker-niveau", joueur);
         }
-        plugin.carte().niveauClicker(joueur.getUniqueId(), joueur.getName(), niveau);
+        if (r.danse() && bonhomme != null) {
+            bonhomme.danserPour(joueur);
+        }
+        if (bonhomme != null) {
+            envolerBoules(joueur, bonhomme, Math.min(r.boulesVolantes(), total));
+        }
+    }
+
+    /** Des boules sortent du ventre du bonhomme et volent jusqu'au joueur (effet, les boules sont déjà données). */
+    private void envolerBoules(Player joueur, Bonhomme b, int nombre) {
+        if (nombre <= 0) {
+            return;
+        }
+        ThreadLocalRandom h = ThreadLocalRandom.current();
+        Location de = b.position().add(0, 1.0 * b.echelle(), 0);
+        // Arrivée à hauteur de taille, un peu devant le joueur (pas dans sa caméra)
+        Location pied = joueur.getLocation();
+        double dx = de.getX() - pied.getX(), dz = de.getZ() - pied.getZ();
+        double d = Math.max(0.01, Math.hypot(dx, dz));
+        double avance = Math.min(0.9, d * 0.4);
+        Location vers = pied.clone().add(dx / d * avance, 0.75, dz / d * avance);
+        long t = scene.tick();
+        for (int i = 0; i < nombre; i++) {
+            Vector3f rel = new Vector3f((float) (vers.getX() - de.getX() + h.nextDouble(-0.25, 0.25)),
+                    (float) (vers.getY() - de.getY() + h.nextDouble(-0.15, 0.15)),
+                    (float) (vers.getZ() - de.getZ() + h.nextDouble(-0.25, 0.25)));
+            BouleVolante v = new BouleVolante(de, rel, joueur.getUniqueId(), t + 2L * i + 1, 0.7f + h.nextFloat() * 0.4f);
+            volantes.add(v);
+            scene.ajouter(v);
+        }
+    }
+
+    // ---- bonhomme réveillé
+
+    private boolean estReveille(UUID uuid, Bonhomme b) {
+        Reveil rv = reveils.get(uuid);
+        return rv != null && rv.index < bonhommes.size() && bonhommes.get(rv.index) == b;
+    }
+
+    private void reveilApresClic(Player joueur, Reglages r) {
+        if (!r.reveilActif() || bonhommes.size() < 2) {
+            return;
+        }
+        long maintenant = System.currentTimeMillis();
+        Reveil rv = reveils.get(joueur.getUniqueId());
+        if (rv == null) {
+            rv = new Reveil();
+            rv.index = ThreadLocalRandom.current().nextInt(bonhommes.size());
+            rv.jusqua = maintenant + dureeReveil(r);
+            reveils.put(joueur.getUniqueId(), rv);
+            bonhommes.get(rv.index).lueurEcharpe(joueur, true, r.couleurReveil());
+        }
+        rv.dernierClic = maintenant;
+    }
+
+    private static long dureeReveil(Reglages r) {
+        int min = Math.min(r.reveilMin(), r.reveilMax());
+        int max = Math.max(r.reveilMin(), r.reveilMax());
+        return 1000L * ThreadLocalRandom.current().nextInt(min, max + 1);
+    }
+
+    /** Toutes les 10 ticks : changement de bonhomme réveillé, étincelles, joueurs partis. */
+    private void ticReveils() {
+        Reglages r = reglages;
+        long maintenant = System.currentTimeMillis();
+        Iterator<Map.Entry<UUID, Reveil>> it = reveils.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Reveil> e = it.next();
+            Reveil rv = e.getValue();
+            Player p = Bukkit.getPlayer(e.getKey());
+            if (p == null || rv.index >= bonhommes.size()) {
+                it.remove();
+                continue;
+            }
+            if (!r.reveilActif() || bonhommes.size() < 2 || maintenant - rv.dernierClic > r.reveilInactif() * 1000L) {
+                bonhommes.get(rv.index).lueurEcharpe(p, false, 0);
+                it.remove();
+                continue;
+            }
+            if (maintenant >= rv.jusqua) {
+                int ancien = rv.index;
+                int autre = ThreadLocalRandom.current().nextInt(bonhommes.size() - 1);
+                rv.index = autre >= ancien ? autre + 1 : autre;
+                rv.jusqua = maintenant + dureeReveil(r);
+                bonhommes.get(ancien).lueurEcharpe(p, false, 0);
+                Bonhomme nouveau = bonhommes.get(rv.index);
+                nouveau.lueurEcharpe(p, true, r.couleurReveil());
+                if (r.sonReveil() != null) {
+                    p.playSound(nouveau.tete(), r.sonReveil().son(), r.sonReveil().volume(), r.sonReveil().hauteur());
+                }
+                p.showTitle(Title.title(Component.empty(), plugin.messages().texte("clicker.reveille.change"),
+                        Title.Times.times(Duration.ZERO, Duration.ofMillis(1200), Duration.ofMillis(300))));
+            }
+            Bonhomme b = bonhommes.get(rv.index);
+            if (!r.particulesReveil().vide() && b.monde().equals(p.getWorld())) {
+                r.particulesReveil().jouerPour(p, b.tete());
+            }
+        }
+    }
+
+    // ---- boule dorée
+
+    private void doreeApresClic(Player joueur, Donnees d, Bonhomme b, Reglages r) {
+        UUID uuid = joueur.getUniqueId();
+        if (!r.doreeActif() || r.gains().isEmpty() || dorees.containsKey(uuid)) {
+            return;
+        }
+        int depuis;
+        synchronized (d) {
+            depuis = ++d.depuisDoree;
+        }
+        boolean garantie = r.doreeGarantie() > 0 && depuis >= r.doreeGarantie();
+        if (!garantie && (r.doreeChance() <= 0 || ThreadLocalRandom.current().nextInt(r.doreeChance()) != 0)) {
+            return;
+        }
+        Location lieu = placeDoree(joueur, b, r);
+        if (lieu == null) {
+            return;
+        }
+        synchronized (d) {
+            d.depuisDoree = 0;
+        }
+        BouleDoree boule = new BouleDoree(lieu, r.doreeTaille(), uuid, r.doreeCouleur(), scene.tick(), r.doreeDuree(), this::attrape);
+        dorees.put(uuid, boule);
+        scene.ajouter(boule);
+        if (r.sonDoree() != null) {
+            joueur.playSound(lieu, r.sonDoree().son(), r.sonDoree().volume(), r.sonDoree().hauteur());
+        }
+    }
+
+    /** Une place à côté du bonhomme, du côté du joueur, à portée de main et dans l'air ; null si rien ne va. */
+    private static Location placeDoree(Player joueur, Bonhomme b, Reglages r) {
+        Location base = b.position();
+        Location pied = joueur.getLocation();
+        double dx = pied.getX() - base.getX(), dz = pied.getZ() - base.getZ();
+        double longueur = Math.hypot(dx, dz);
+        if (longueur < 0.01) {
+            dx = 0;
+            dz = 1;
+            longueur = 1;
+        }
+        dx /= longueur;
+        dz /= longueur;
+        ThreadLocalRandom h = ThreadLocalRandom.current();
+        Location oeil = joueur.getEyeLocation();
+        for (int essai = 0; essai < 8; essai++) {
+            double a = Math.toRadians(h.nextDouble(-70, 70));
+            double cx = dx * Math.cos(a) - dz * Math.sin(a), cz = dx * Math.sin(a) + dz * Math.cos(a);
+            double rayon = h.nextDouble(Math.min(r.doreeDistMin(), r.doreeDistMax()), Math.max(r.doreeDistMin(), r.doreeDistMax()) + 1e-6) * b.echelle();
+            double haut = h.nextDouble(Math.min(r.doreeHautMin(), r.doreeHautMax()), Math.max(r.doreeHautMin(), r.doreeHautMax()) + 1e-6) * b.echelle();
+            Location l = base.clone().add(cx * rayon, haut, cz * rayon);
+            if (l.distanceSquared(oeil) > 3.0 * 3.0 || !l.getBlock().isPassable()) {
+                continue;
+            }
+            return l;
+        }
+        return null;
+    }
+
+    /** Le joueur a touché sa boule dorée : un gain tiré au sort, montré au centre de l'écran. */
+    private void attrape(BouleDoree boule, Player joueur) {
+        UUID uuid = joueur.getUniqueId();
+        if (dorees.get(uuid) != boule) {
+            return;
+        }
+        dorees.remove(uuid);
+        scene.retirer(boule);
+        Reglages r = reglages;
+        Messages m = plugin.messages();
+        Location centre = boule.centre();
+        if (!r.particulesAttrape().vide()) {
+            r.particulesAttrape().jouerPour(joueur, centre);
+        }
+        if (r.sonAttrape() != null) {
+            joueur.playSound(centre, r.sonAttrape().son(), r.sonAttrape().volume(), r.sonAttrape().hauteur());
+        }
+        Gain g = tirer(r.gains());
+        List<Integer> niveaux = new ArrayList<>(2);
+        if (g.clics() > 0) {
+            Donnees d = donnees.computeIfAbsent(uuid, k -> new Donnees());
+            synchronized (d) {
+                ajouterClics(d, g.clics(), niveaux);
+            }
+            modifies.add(uuid);
+        }
+        if (g.boules() > 0) {
+            plugin.boules().donner(joueur, g.boules());
+        }
+        String cleGain = g.boules() > 0 ? "clicker.doree.gain-boules" : "clicker.doree.gain-clics";
+        Component sousTitre = m.texte(cleGain, "{boules}", String.valueOf(g.boules()), "{clics}", Textes.nombre(g.clics()));
+        Component titre = g.titre().isEmpty() ? Component.empty() : m.texte("clicker.doree." + g.titre() + "-titre");
+        joueur.showTitle(Title.title(titre, sousTitre,
+                Title.Times.times(Duration.ZERO, Duration.ofMillis(g.titre().isEmpty() ? 1000 : 2000), Duration.ofMillis(300))));
+        if (!g.titre().isEmpty()) {
+            plugin.son("clicker-doree-" + g.titre(), joueur);
+        }
+        if (g.titre().equals("jackpot")) {
+            for (Player p : tempete.joueursDuMonde()) {
+                m.envoyer(p, "clicker.doree.jackpot-monde", "{joueur}", joueur.getName(), "{boules}", String.valueOf(g.boules()));
+            }
+        }
+        if (!niveaux.isEmpty()) {
+            Bonhomme proche = plusProche(joueur.getLocation());
+            monter(joueur, niveaux, proche);
+        }
+    }
+
+    static Gain tirer(List<Gain> gains) {
+        double total = 0;
+        for (Gain g : gains) {
+            total += g.poids();
+        }
+        double x = ThreadLocalRandom.current().nextDouble(total);
+        for (Gain g : gains) {
+            x -= g.poids();
+            if (x < 0) {
+                return g;
+            }
+        }
+        return gains.get(gains.size() - 1);
+    }
+
+    private Bonhomme plusProche(Location l) {
+        Bonhomme meilleur = null;
+        double d = Double.MAX_VALUE;
+        for (Bonhomme b : bonhommes) {
+            if (b.monde().equals(l.getWorld())) {
+                double x = b.position().distanceSquared(l);
+                if (x < d) {
+                    d = x;
+                    meilleur = b;
+                }
+            }
+        }
+        return meilleur;
+    }
+
+    // ---- classement du jour
+
+    /** Les meilleurs clics d'aujourd'hui (recalculés au plus toutes les 5 secondes). */
+    public List<Place> topJour() {
+        long maintenant = System.currentTimeMillis();
+        if (maintenant - topCalculeMs < 5000) {
+            return top;
+        }
+        topCalculeMs = maintenant;
+        LocalDate aujourdhui = plugin.horloge().aujourdhui();
+        List<Place> tous = new ArrayList<>();
+        for (Map.Entry<UUID, Donnees> e : donnees.entrySet()) {
+            Donnees d = e.getValue();
+            if (aujourdhui.equals(d.jour) && d.clicsJour > 0) {
+                tous.add(new Place(e.getKey(), d.pseudo, d.clicsJour));
+            }
+        }
+        tous.sort(Comparator.comparingInt(Place::clics).reversed());
+        int n = Math.min(tous.size(), reglages.places());
+        List<Place> out = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            Place p = tous.get(i);
+            String nom = p.pseudo();
+            if (nom == null) {
+                nom = Bukkit.getOfflinePlayer(p.uuid()).getName();
+            }
+            out.add(new Place(p.uuid(), nom == null ? "?" : nom, p.clics()));
+        }
+        top = List.copyOf(out);
+        return top;
+    }
+
+    /** Place d'aujourd'hui (1 = premier), 0 sans clic aujourd'hui. */
+    public int rangJour(UUID uuid) {
+        int mes = clicsJour(uuid);
+        if (mes <= 0) {
+            return 0;
+        }
+        LocalDate aujourdhui = plugin.horloge().aujourdhui();
+        int devant = 0;
+        for (Donnees d : donnees.values()) {
+            if (aujourdhui.equals(d.jour) && d.clicsJour > mes) {
+                devant++;
+            }
+        }
+        return devant + 1;
+    }
+
+    /** Un joueur qui entre dans le top du jour ou y monte reçoit une ligne, une fois par place gagnée. */
+    private void classementApresClic(Player joueur, Donnees d) {
+        long maintenant = System.currentTimeMillis();
+        if (maintenant - d.classementVuMs < 2000) {
+            return;
+        }
+        d.classementVuMs = maintenant;
+        List<Place> t = topJour();
+        int place = 0;
+        for (int i = 0; i < t.size(); i++) {
+            if (t.get(i).uuid().equals(joueur.getUniqueId())) {
+                place = i + 1;
+                break;
+            }
+        }
+        if (place == 0) {
+            return;
+        }
+        LocalDate aujourdhui = plugin.horloge().aujourdhui();
+        if (!aujourdhui.equals(d.jourPlace)) {
+            d.jourPlace = aujourdhui;
+            d.meilleurePlace = 0;
+        }
+        if (d.meilleurePlace == 0 || place < d.meilleurePlace) {
+            d.meilleurePlace = place;
+            plugin.messages().envoyer(joueur, "clicker.classement.entree", "{place}", nomPlace(place));
+        }
+    }
+
+    String nomPlace(int place) {
+        return place == 1 ? plugin.messages().brut("clicker.classement.premier")
+                : plugin.messages().brut("clicker.classement.nieme", "{n}", String.valueOf(place));
+    }
+
+    /** Le top du jour en chat (fin de tempête) : les places, puis la sienne à chacun qui n'y est pas. */
+    void annoncerClassement(List<Player> destinataires) {
+        topCalculeMs = 0;
+        List<Place> t = topJour();
+        if (t.isEmpty() || destinataires.isEmpty()) {
+            return;
+        }
+        Messages m = plugin.messages();
+        List<String> lignes = new ArrayList<>();
+        lignes.add(m.brut("clicker.classement.titre"));
+        for (int i = 0; i < t.size(); i++) {
+            lignes.add(m.brut("clicker.classement.ligne", "{place}", nomPlace(i + 1), "{joueur}", t.get(i).pseudo(),
+                    "{clics}", Textes.nombre(t.get(i).clics())));
+        }
+        for (Player p : destinataires) {
+            for (String l : lignes) {
+                if (!l.isEmpty()) {
+                    p.sendMessage(Messages.legacy(l));
+                }
+            }
+            boolean dedans = t.stream().anyMatch(x -> x.uuid().equals(p.getUniqueId()));
+            int rang = dedans ? 0 : rangJour(p.getUniqueId());
+            if (rang > 0) {
+                m.envoyer(p, "clicker.classement.toi", "{place}", nomPlace(rang), "{clics}", Textes.nombre(clicsJour(p.getUniqueId())));
+            }
+        }
     }
 }

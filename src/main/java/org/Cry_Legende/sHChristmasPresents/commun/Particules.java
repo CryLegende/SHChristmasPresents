@@ -49,6 +49,17 @@ public record Particules(List<Une> liste) {
         return new Particules(List.copyOf(out));
     }
 
+    /** Pour ce seul joueur. */
+    public void jouerPour(org.bukkit.entity.Player joueur, Location lieu) {
+        for (Une u : liste) {
+            joueur.spawnParticle(u.type, lieu, u.nombre, u.dx, u.dy, u.dz, u.vitesse);
+        }
+    }
+
+    public boolean vide() {
+        return liste.isEmpty();
+    }
+
     /** Pour tous les joueurs autour du lieu. */
     public void jouer(Location lieu) {
         if (lieu.getWorld() == null) {

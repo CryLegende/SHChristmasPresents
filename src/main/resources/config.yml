@@ -222,6 +222,9 @@ sources:
     multiplicateurs: false
   admin:
     multiplicateurs: false
+  # Cadeaux des paliers du clicker (clicker.paliers)
+  bonhomme:
+    multiplicateurs: false
 
 calendrier:
   # Date de la porte 1 ; la porte N s'ouvre N - 1 jours plus tard à 00:00.
@@ -695,6 +698,13 @@ sons:
   recap: "BLOCK_NOTE_BLOCK_HARP 0.5 1.2"
   # Niveau gagné au bonhomme de neige clicker
   clicker-niveau: "ENTITY_PLAYER_LEVELUP 0.5 1"
+  # Palier du clicker (un cadeau en plus des boules)
+  clicker-palier: "UI_TOAST_CHALLENGE_COMPLETE 0.6 1.2"
+  # Boule dorée : gain « super », puis jackpot
+  clicker-doree-super: "ENTITY_PLAYER_LEVELUP 0.6 1.4"
+  clicker-doree-jackpot: "UI_TOAST_CHALLENGE_COMPLETE 0.8 1"
+  # Début de la tempête de neige, pour les joueurs du monde des bonhommes
+  tempete-debut: "ENTITY_BREEZE_WIND_BURST 0.8 0.6"
   # Cadeau du village qui apparaît (son du monde)
   village-apparition: "ENTITY_CHICKEN_EGG 0.6 0.5"
   # Boule de neige magique lancée sur un cadeau (son du monde)
@@ -789,19 +799,174 @@ clicker:
   max-cps: 6
   # Son d'un clic sur le bonhomme (jeu, très fréquent) : « NOM [volume] [hauteur] », vide ou none = muet
   son: "BLOCK_SNOW_BREAK 0.5 1.5"
-  # Particules au-dessus de la tête à chaque clic : une ligne « NOM nombre écart-x écart-y écart-z vitesse » par
-  # particule. Liste vide = aucune.
+  # Particules au-dessus de la tête à chaque clic, vues du seul joueur qui clique : une ligne « NOM nombre écart-x
+  # écart-y écart-z vitesse » par particule. Liste vide = aucune.
   particules:
     - "SNOWFLAKE 7 0.3 0.4 0.3 0.05"
     - "ITEM_SNOWBALL 3 0.2 0.2 0.2 0.1"
-  # Clics pour le niveau 1, multipliés par multiplicateur-clics à chaque niveau.
-  clics-niveau-1: 50
-  multiplicateur-clics: 1.5
+  # Clics cumulés pour le niveau N : clics-niveau-1 × multiplicateur-clics^(N-1), chaque niveau coûtant au plus
+  # clics-max-par-niveau clics comptés de plus que le précédent (0 = sans limite). Un clic compte 2 sur le bonhomme
+  # réveillé, et encore 2 fois plus pendant la tempête.
+  clics-niveau-1: 70
+  multiplicateur-clics: 1.22
+  clics-max-par-niveau: 24000
   # Boules de neige au niveau N : boules-base + N × boules-par-niveau (boules-max au plus).
   boules-base: 1
   boules-par-niveau: 1
-  boules-max: 192
+  boules-max: 40
+  # Ligne de chat à chaque niveau (messages.yml clicker.niveau). Sinon, le niveau s'affiche seulement au centre de
+  # l'écran, et le chat ne parle que des paliers.
+  chat-chaque-niveau: false
+  # Fête d'un niveau : le bonhomme danse pour le joueur et jusqu'à boules-volantes boules volent de lui au joueur.
+  fete:
+    danse: true
+    boules-volantes: 6
+    # Son de chaque boule qui arrive
+    son-boule: "ENTITY_ITEM_PICKUP 0.4 1.6"
+  # Un cadeau en plus des boules aux niveaux depuis, depuis + tous-les, etc. Les récompenses viennent tour à tour (la
+  # 1re au 1er palier, la 2e au suivant...). {joueur} = pseudo. Noms montrés aux joueurs : messages.yml,
+  # clicker.paliers.noms (même ordre).
+  paliers:
+    depuis: 25
+    tous-les: 5
+    recompenses:
+      - - "shcrates givekey {joueur} ordinaire 1 p"
+      - - "ntdluckyblock give {joueur} YELLOW 1"
+      - - "shchristmaspresents flocons {joueur} 50 bonhomme"
+  # Série : des clics qui comptent à moins de pause-max-secondes l'un de l'autre.
+  serie:
+    pause-max-secondes: 1.5
+  # Le son monte pendant une série. mode : neige (le son du clic monte de note en note), cloche (le son du clic
+  # reste, une petite cloche monte en plus) ou aucune. Une note de plus tous les clics-par-note clics, notes en
+  # demi-tons au-dessus de la hauteur de départ (hauteur bornée à 2).
+  gamme:
+    mode: neige
+    clics-par-note: 4
+    hauteur-depart: 0.8
+    notes:
+      - 0
+      - 2
+      - 4
+      - 7
+      - 9
+      - 12
+      - 14
+      - 16
+    cloche: "BLOCK_NOTE_BLOCK_CHIME 0.3"
+    cloche-hauteur-depart: 0.8
+  # Bonhomme réveillé : pour chaque joueur, un des bonhommes a l'écharpe qui brille (lui seul la voit) et ses clics
+  # comptent multiplicateur fois. Il change toutes les duree-min à duree-max secondes ; un joueur qui ne clique plus
+  # depuis inactif-secondes n'en a plus. Il faut au moins 2 bonhommes.
+  reveille:
+    actif: true
+    multiplicateur: 2
+    duree-min-secondes: 30
+    duree-max-secondes: 60
+    inactif-secondes: 120
+    couleur: "#FFC400"
+    son-changement: "BLOCK_NOTE_BLOCK_BELL 1 1.4"
+    particules:
+      - "WAX_ON 3 0.35 0.3 0.35 0"
+  # Boule dorée : une chance sur « chance » à chaque clic qui compte (à coup sûr après garantie-clics clics sans elle),
+  # une petite boule dorée apparaît duree-secondes près du bonhomme, du côté du joueur, vue de lui seul. La toucher
+  # donne un gain tiré au sort selon les poids : clics comptés en plus et/ou boules ; titre super ou jackpot (textes
+  # clicker.doree.*, sons clicker-doree-*), le jackpot est annoncé au monde des bonhommes.
+  boule-doree:
+    actif: true
+    chance: 400
+    garantie-clics: 700
+    duree-secondes: 3
+    distance-min: 0.9
+    distance-max: 1.4
+    hauteur-min: 0.9
+    hauteur-max: 1.9
+    taille: 0.32
+    couleur: "#FFAA00"
+    son-apparition: "BLOCK_AMETHYST_BLOCK_CHIME 1 1.6"
+    son-attrape: "ENTITY_EXPERIENCE_ORB_PICKUP 0.8 1.2"
+    particules-attrape:
+      - "WAX_ON 12 0.2 0.2 0.2 0.5"
+      - "END_ROD 6 0.1 0.1 0.1 0.08"
+    gains:
+      - poids: 62
+        clics: 100
+      - poids: 27
+        boules: 1
+      - poids: 8
+        boules: 2
+      - poids: 2.7
+        boules: 5
+        titre: super
+      - poids: 0.3
+        boules: 25
+        titre: jackpot
+  # Classement du jour : nombre de places montrées en chat à la fin de chaque tempête.
+  classement:
+    places: 3
+  # Bonhomme vivant : sa tête suit le dernier joueur qui l'a cliqué pendant suivi-secondes (angle-max degrés de chaque
+  # côté au plus), il s'agite au-delà de agite-clics-par-seconde clics, et s'endort après sommeil-secondes sans clic.
+  vivant:
+    suivi-secondes: 5
+    angle-max: 60
+    agite-clics-par-seconde: 8
+    sommeil-secondes: 60
+  # Saut du bonhomme vu par les autres joueurs : seulement à moins de distance-autres blocs, au plus une fois toutes
+  # les intervalle-autres-ticks ticks (celui qui clique le voit à chaque fois).
+  saut:
+    distance-autres: 24
+    intervalle-autres-ticks: 30
   anti-afk:
     # Clics sans bouger de distance-min blocs avant le blocage.
-    clics-immobiles: 100
+    clics-immobiles: 360
     distance-min: 0.4
+
+# Tempête de neige : chaque heure, de minute-debut pendant duree-minutes (dans les phases listées et pendant les gains),
+# les clics sur les bonhommes comptent multiplicateur fois. Un nuage se forme au-dessus de chaque bonhomme
+# annonce-avant-secondes avant (avec le message tempete.bientot au monde des bonhommes), puis les flocons tombent, des
+# rafales passent, la neige s'accumule sur les bonhommes (4 étapes) et ils se secouent à la fin. commandes-debut part
+# au début ({multiplicateur}, {minutes}), commandes-fin à la fin. Commande du staff : /shchristmaspresents tempete
+# start [minutes] | stop.
+tempete:
+  actif: true
+  minute-debut: 40
+  duree-minutes: 10
+  multiplicateur: 2
+  phases:
+    - village
+  annonce-avant-secondes: 60
+  commandes-debut:
+    - 'sbc &7&l« &c&lSH &8&l» &fTempête de neige au &cvillage de Noël &f!\n&7Clics &c×{multiplicateur} &7sur les bonhommes pendant {minutes} min &e[/warp christmas]'
+  commandes-fin: []
+  # Barre de boss (texte tempete.barre) : couleur (pink, blue, red, green, yellow, purple, white) et style (progress,
+  # notched_6, notched_10, notched_12, notched_20).
+  barre:
+    couleur: white
+    style: notched_10
+  # Nuage au-dessus de chaque bonhomme : hauteur de son dessous (blocs, à l'échelle du bonhomme) et taille.
+  nuage:
+    hauteur: 3.05
+    echelle: 1.0
+  # Flocons sous chaque nuage (toutes les 4 ticks, joueurs à 32 blocs) et autour de chaque joueur à moins de
+  # village-rayon blocs du premier bonhomme (toutes les 6 ticks, 5 blocs au-dessus de lui).
+  particules-nuage:
+    - "SNOWFLAKE 10 0.9 0.1 0.5 0"
+  particules-village:
+    - "SNOWFLAKE 30 10 3 10 0"
+  village-rayon: 48
+  # Rafales : un nuage penche, des flocons partent de côté et le vent souffle près du bonhomme.
+  rafales:
+    min-secondes: 8
+    max-secondes: 14
+    son: "ENTITY_BREEZE_IDLE_AIR 1 0.7"
+    particules:
+      - "CLOUD 8 0.5 0.2 0.5 0.03"
+      - "SNOWFLAKE 20 0.8 0.3 0.8 0.15"
+  # Fin : le bonhomme se secoue et la neige tombe de lui.
+  secousse:
+    son: "BLOCK_SNOW_BREAK 1 0.8"
+    particules:
+      - "SNOWFLAKE 30 0.4 0.3 0.4 0.08"
+  # Ciel plus sombre pendant la tempête pour les joueurs du monde des bonhommes (heure du jeu montrée, 13000 = soir).
+  ciel-sombre:
+    actif: false
+    heure: 13000

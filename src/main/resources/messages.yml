@@ -40,10 +40,61 @@ boule:
     - "<gray>monde de Noël pour l'ouvrir.</gray>"
 
 clicker:
-  barre: "<white>Niveau <yellow>%level%</yellow> <dark_gray>•</dark_gray> <aqua>%clicks%</aqua><gray>/%required% clics</gray> <dark_gray>•</dark_gray> <gray>prochain niveau</gray> <white>%next_reward% boules</white></white>"
+  # Barre d'action à chaque clic : %level%, %clicks%, %required%, %next_reward% (boules du prochain niveau), %mult%
+  # (barre-multiplicateur quand le clic compte plusieurs fois, sinon rien), %gift% (barre-cadeau quand le prochain
+  # niveau est un palier, sinon rien).
+  barre: "<white>Niveau <yellow>%level%</yellow> <dark_gray>•</dark_gray> <aqua>%clicks%</aqua><gray>/%required%</gray>%mult% <dark_gray>•</dark_gray> <gray>prochain niveau</gray> <white>%next_reward% boules</white>%gift%</white>"
+  barre-multiplicateur: "<gold><bold> ×%x%</bold></gold>"
+  barre-cadeau: "<gold> + %gift%</gold>"
   sous-titre: ""
   niveau: "<bold><gray>«</gray> <green>SH</green> <dark_gray>»</dark_gray></bold> <gray>Bravo, tu passes <green>niveau %level%</green> et tu gagnes des <white>boules de neige magiques</white> !</gray>"
   anti-afk: "<gray>Bouge un peu pour continuer à cliquer</gray>"
+  # Fête d'un niveau, au centre de l'écran : {niveau}, {boules}, {palier} (prochain palier), {reste} (niveaux d'ici là).
+  fete:
+    titre: "&b&lNiveau {niveau}"
+    sous-titre: "&f+{boules} boules de neige magiques &8• &7prochain palier au niveau {palier}"
+    sous-titre-sans-palier: "&f+{boules} boules de neige magiques"
+  # Palier (clicker.paliers dans config.yml) : {niveau}, {boules}, {cadeau} (nom ci-dessous).
+  palier:
+    titre: "&6&lPalier {niveau} !"
+    sous-titre: "&f+{boules} boules et &6{cadeau}"
+    chat: "&7&l« &c&lSH &8&l» &fBonhomme de neige &8• &7palier &6{niveau} &7atteint !\n&8 • &f+{boules} boules de neige magiques et &6{cadeau}"
+  # Noms des cadeaux des paliers, dans l'ordre de clicker.paliers.recompenses.
+  paliers:
+    noms:
+      - "une clé ordinaire"
+      - "un LuckyBlock jaune"
+      - "50 ❄"
+  reveille:
+    change: "&6Le bonhomme réveillé a changé de place"
+  # Boule dorée : {clics} et {boules} gagnés, {joueur}.
+  doree:
+    gain-clics: "&6Boule dorée &8• &f+{clics} clics"
+    gain-boules: "&6Boule dorée &8• &f+{boules} boules de neige magiques"
+    super-titre: "&6&lSuper !"
+    jackpot-titre: "&6&lJackpot !"
+    jackpot-monde: "&7&l« &c&lSH &8&l» &6{joueur} &fa trouvé la boule dorée &6jackpot &f!\n&7+{boules} boules de neige magiques au bonhomme"
+  # Classement du jour (fin de chaque tempête) : {place}, {joueur}, {clics}. entree : à celui qui entre dans le top du
+  # jour ou y monte.
+  classement:
+    titre: "&7&l« &c&lSH &8&l» &fClassement du jour au &cbonhomme de neige"
+    ligne: "&8 • &e{place} &f{joueur} &7avec {clics} clics"
+    toi: "&8 • &7Toi, &e{place} &7avec {clics} clics"
+    entree: "&7&l« &c&lSH &8&l» &fTu es &e{place} du jour &fau bonhomme de neige !"
+    premier: "1er"
+    nieme: "{n}e"
+  vivant:
+    # Le petit « z » au-dessus d'un bonhomme endormi
+    z: "&7z"
+
+# Tempête de neige (tempete dans config.yml) : {multiplicateur}, {minutes}, {reste} (barre), {secondes} (bientot),
+# {heure} (fin : prochaine tempête).
+tempete:
+  bientot: "&7&l« &c&lSH &8&l» &fUne &ctempête de neige &farrive dans {secondes} s !\n&7Les clics sur les bonhommes vont compter double"
+  titre: "&f&lTempête de neige !"
+  sous-titre: "&7Clics &c×{multiplicateur} &7sur les bonhommes pendant {minutes} min"
+  barre: "&fTempête de neige &8• &7clics &c×{multiplicateur} &8• &7encore {reste}"
+  fin: "&7&l« &c&lSH &8&l» &fFin de la &ctempête de neige&f, la prochaine à {heure}"
 
 # Monde de Noël. Titre court à l'ouverture d'un cadeau de cette rareté (village.raretes dans config.yml), absent = pas
 # de titre ; {montant} (titre et sous-titre) = Flocons vraiment versés par cette ouverture, plafond du jour et
@@ -614,6 +665,9 @@ recap:
 # ---------------------------------------------------------------- placeholders
 
 placeholders:
+  # %shchristmaspresents_tempete% : pendant une tempête ({reste} = minutes:secondes), sinon la prochaine ({heure}).
+  tempete-en-cours: "Tempête de neige, encore {reste}"
+  tempete-prochaine: "Prochaine tempête à {heure}"
   # %shchristmaspresents_sapin_etat_ligne% (barre de boss, hologramme)
   sapin-etat:
     suivant: "&7au palier &f{palier} %&7, {nom}"
@@ -666,6 +720,9 @@ admin:
   info-flocons: "&e{joueur} &7a gagné &b{total} ❄&7, dont &b+{jour} &7aujourd'hui, multiplicateur &e{facteur}"
   info-evenement: "&7Cases &e{portes}&7, tampons &e{tampons}/{tampons-total}&7, sapin &e{sapin}&7, cadeaux offerts &e{cadeaux}&7, livraisons en attente &e{livraisons}"
   flocons-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents flocons <joueur> <montant> <source>"
+  tempete-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents tempete start [minutes] &7ou &estop"
+  tempete-lancee: "&7&l« &e&lSH &8&l» &7Tempête de neige lancée pour {minutes} min."
+  tempete-arretee: "&7&l« &e&lSH &8&l» &7Tempête de neige arrêtée."
   source-inconnue: "&7&l« &c&lSH &8&l» &7La source &c{source} &7n'existe pas."
   flocons-fait: "&7&l« &a&lSH &8&l» &a{joueur} &7reçoit &b{verse} ❄ &7(&f{montant} &7de base, {source})."
   multiplicateur-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents multiplicateur <facteur> <minutes>"

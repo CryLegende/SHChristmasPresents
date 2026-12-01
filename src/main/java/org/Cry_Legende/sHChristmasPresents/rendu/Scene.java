@@ -81,7 +81,8 @@ public final class Scene implements Listener {
         // Montré tout de suite à ceux qui sont déjà là (un cadeau qui apparaît sous les yeux d'un joueur)
         double r2 = (double) objet.portee() * objet.portee();
         for (Player p : objet.monde().getPlayers()) {
-            if (p.getLocation().distanceSquared(new Location(objet.monde(), objet.x(), objet.y(), objet.z())) <= r2) {
+            if (objet.visiblePour(p)
+                    && p.getLocation().distanceSquared(new Location(objet.monde(), objet.x(), objet.y(), objet.z())) <= r2) {
                 objet.montrer(p);
             }
         }
@@ -106,7 +107,7 @@ public final class Scene implements Listener {
         for (Objet3D o : List.copyOf(objets)) {
             if (o.vu()) {
                 try {
-                    o.animer(tick);
+                    o.tic(tick);
                 } catch (RuntimeException e) {
                     plugin.getLogger().warning("Animation en erreur : " + e);
                 }
@@ -137,10 +138,11 @@ public final class Scene implements Listener {
                     double dx = o.x() - ici.getX(), dy = o.y() - ici.getY(), dz = o.z() - ici.getZ();
                     double d2 = dx * dx + dy * dy + dz * dz;
                     int r = o.portee();
-                    if (!voit && d2 <= (double) r * r && envois < ENVOIS_PAR_BALAYAGE) {
+                    boolean permis = o.visiblePour(joueur);
+                    if (!voit && permis && d2 <= (double) r * r && envois < ENVOIS_PAR_BALAYAGE) {
                         o.montrer(joueur);
                         envois++;
-                    } else if (voit && d2 > (double) (r + 8) * (r + 8)) {
+                    } else if (voit && (!permis || d2 > (double) (r + 8) * (r + 8))) {
                         o.cacher(joueur);
                     }
                 }

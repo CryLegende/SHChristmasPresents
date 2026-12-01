@@ -88,6 +88,17 @@ public final class Expansion extends PlaceholderExpansion {
             case "phase" -> {
                 return plugin.phase().id();
             }
+            case "tempete" -> {
+                java.time.ZonedDateTime fin = plugin.clicker().tempeteFin();
+                if (fin != null) {
+                    long reste = Math.max(0, java.time.Duration.between(maintenant, fin).getSeconds());
+                    return plugin.messages().brut("placeholders.tempete-en-cours", "{reste}",
+                            String.format(java.util.Locale.ROOT, "%d:%02d", reste / 60, reste % 60));
+                }
+                java.time.ZonedDateTime prochaine = plugin.clicker().tempeteProchaine();
+                return prochaine == null ? "" : plugin.messages().brut("placeholders.tempete-prochaine", "{heure}",
+                        org.Cry_Legende.sHChristmasPresents.commun.Textes.heure(prochaine.toLocalTime()));
+            }
             case "date" -> {
                 // Jour de l'évènement (horloge du plugin, horloge de test comprise) en AAAAMMJJ, pour les conditions
                 // numériques ; 0 avant le début des gains, pour que rien ne démarre entre minuit et l'ouverture

@@ -30,7 +30,7 @@ public final class CommandeAdmin implements CommandExecutor, TabCompleter {
 
     private static final List<String> SOUS_COMMANDES = List.of("give", "setregion", "createclicker", "removeclicker",
             "listclickers", "reload", "info", "flocons", "multiplicateur", "compteur", "tampon", "acheter", "sapin", "drop",
-            "horloge", "bilan", "tous");
+            "horloge", "bilan", "tous", "tempete");
 
     private final SHChristmasPresents plugin;
 
@@ -114,6 +114,7 @@ public final class CommandeAdmin implements CommandExecutor, TabCompleter {
             case "drop" -> drop(auteur, args);
             case "horloge" -> horloge(auteur, args);
             case "bilan" -> plugin.bilan().lancer(auteur);
+            case "tempete" -> tempete(auteur, args);
             case "tous" -> tous(auteur, args);
             default -> {
             }
@@ -176,6 +177,28 @@ public final class CommandeAdmin implements CommandExecutor, TabCompleter {
         m.envoyer(auteur, "admin.info-evenement", "{portes}", plugin.calendrier().ouvertes(uuid), "{tampons}", plugin.carte().nombre(uuid),
                 "{tampons-total}", plugin.carte().tampons().size(), "{sapin}", Textes.nombre(plugin.sapin().contribution(uuid)),
                 "{cadeaux}", plugin.compteurs().valeur(uuid, "cadeaux-envoyes"), "{livraisons}", plugin.livraisons().nombre(uuid));
+    }
+
+    /** tempete start [minutes] | stop : lance ou arrête la tempête de neige des bonhommes. */
+    private void tempete(CommandSender auteur, String[] args) {
+        var m = plugin.messages();
+        String action = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+        switch (action) {
+            case "start" -> {
+                Integer minutes = args.length > 2 ? entier(args[2]) : Integer.valueOf(10);
+                if (minutes == null || minutes <= 0) {
+                    m.envoyer(auteur, "admin.tempete-usage");
+                    return;
+                }
+                plugin.clicker().tempeteForcer(minutes);
+                m.envoyer(auteur, "admin.tempete-lancee", "{minutes}", String.valueOf(minutes));
+            }
+            case "stop" -> {
+                plugin.clicker().tempeteStopper();
+                m.envoyer(auteur, "admin.tempete-arretee");
+            }
+            default -> m.envoyer(auteur, "admin.tempete-usage");
+        }
     }
 
     private void flocons(CommandSender auteur, String[] args) {
@@ -438,6 +461,7 @@ public final class CommandeAdmin implements CommandExecutor, TabCompleter {
                 yield List.of();
             }
             case "multiplicateur" -> args.length == 2 ? List.of("2", "1") : args.length == 3 ? List.of("60") : List.of();
+            case "tempete" -> args.length == 2 ? List.of("start", "stop") : args.length == 3 && args[1].equalsIgnoreCase("start") ? List.of("10", "2") : List.of();
             case "sapin" -> args.length == 2 ? List.of("info", "cible", "ajouter", "veillee") : args.length == 3 && args[1].equalsIgnoreCase("ajouter") ? null : List.of();
             case "drop" -> args.length == 2 ? new ArrayList<>(plugin.drops().zones()) : args.length == 3 ? List.of("60") : args.length == 4 ? List.of("30") : List.of();
             case "horloge" -> args.length == 2 ? List.of("reel", plugin.horloge().local().withSecond(0).withNano(0).toString().substring(0, 16)) : List.of();

@@ -48,6 +48,17 @@ Le moteur de Noël d'Opale. Tout tourne autour d'une horloge à l'heure de Paris
   cadeau traversé s'ouvre même si la boule ne s'y arrête pas. Un clic à la main explique quoi faire. Les cadeaux se
   posent sur le vrai dessus des dalles, couches de neige et tapis, jamais sur un escalier, une barrière ou des feuilles,
   ni sous une entité. Les bonhommes de neige (block displays) bougent la tête et les bras et sautent au clic.
+- **Bonhommes de neige clicker** : chaque niveau donne des boules de neige magiques (la récompense monte jusqu'à
+  `boules-max`, le coût d'un niveau jusqu'à `clics-max-par-niveau`), un cadeau tombe tous les quelques niveaux
+  (`clicker.paliers`), et le niveau se fête au centre de l'écran (le bonhomme danse pour le joueur, des boules volent
+  de lui au joueur). Pour chaque joueur, un des bonhommes est « réveillé » (écharpe qui brille, lui seul la voit) et
+  compte double ; il change toutes les 30 à 60 s. Une **boule dorée** apparaît parfois près du bonhomme cliqué, vue du
+  seul joueur, et donne un gain tiré au sort. Le son du clic monte pendant une série (`clicker.gamme`). Le bonhomme suit
+  du regard celui qui le clique, s'agite quand on clique vite et s'endort quand personne ne vient. Le top du jour part
+  en chat à la fin de chaque tempête.
+- **Tempête de neige** chaque heure (`tempete:`) : les clics comptent double pendant 10 min, un nuage se forme au-dessus
+  de chaque bonhomme, les flocons tombent, des rafales passent, la neige s'accumule sur les bonhommes, puis ils se
+  secouent. Barre de boss pour le monde des bonhommes, annonce à tout le serveur par `commandes-debut`.
 
 Les actions datées de l'évènement (ouverture du village, Veillée, Drop final…) sont dans `actions:` et `chaque-jour:` :
 chacune ne part qu'une fois, même après un redémarrage, et celle qui tombe pendant un arrêt part au démarrage si son
@@ -97,6 +108,7 @@ Chaque sous-commande de `/shchristmaspresents` a sa permission `shchristmasprese
 | `horloge <AAAA-MM-JJTHH:MM\|reel>` | Horloge de test (`test.horloge-autorisee`) |
 | `bilan` | Bilan dans `bilan-<date>.yml` et en console |
 | `tous [monde] <commande>` | Une commande console par joueur en ligne (`{joueur}`) |
+| `tempete start [minutes]\|stop` | Lance la tempête de neige des bonhommes (10 min par défaut) ou l'arrête |
 
 ## Permissions
 
@@ -122,6 +134,7 @@ Chaque sous-commande de `/shchristmaspresents` a sa permission `shchristmasprese
 | `shchristmaspresents.admin.horloge` | Régler l'horloge de test avec `/shchristmaspresents horloge`. | `op` |
 | `shchristmaspresents.admin.bilan` | Écrire le bilan de l'évènement avec `/shchristmaspresents bilan`. | `op` |
 | `shchristmaspresents.admin.tous` | Lancer une commande pour chaque joueur en ligne avec `/shchristmaspresents tous`. | `op` |
+| `shchristmaspresents.admin.tempete` | Lancer ou arrêter la tempête de neige des bonhommes avec `/shchristmaspresents tempete`. | `op` |
 
 ## Placeholders
 
@@ -145,6 +158,7 @@ Chaque sous-commande de `/shchristmaspresents` a sa permission `shchristmasprese
 | `article_<id>_ligne`, `_peut`, `_prix`, `_achats`, `_limite` | Boutique |
 | `cadeaux_envoyes_jour`, `ile_jour` | Cadeaux offerts, petits cadeaux trouvés aujourd'hui |
 | `clicks`, `clicks_jour`, `level` | Clicker |
+| `tempete` | « Tempête de neige, encore 7:12 » pendant une tempête, sinon « Prochaine tempête à 16 h 40 » (messages.yml) |
 
 Le détail de chaque commande, permission, placeholder et réglage est en tête de [config.yml](src/main/resources/config.yml).
 
