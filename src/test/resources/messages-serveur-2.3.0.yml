@@ -1,0 +1,695 @@
+# Textes de SHChristmasPresents.
+# Codes couleur avec & (et &#RRGGBB). Les messages portent leur préfixe ; un texte vide ("") n'est pas envoyé.
+# Exceptions MiniMessage : cooldown_message, snowball_received, boule.*, clicker.* (%time%, %clicks%, %required%,
+# %level%, %next_reward%). Les textes des sous-commandes 1.1 (usage … info-line) sont précédés de la clé prefix.
+
+# ---------------------------------------------------------------- textes 1.1
+
+prefix: "&7&l« &c&lSH &8&l» &7"
+cooldown_message: "<red>Doucement, il y aura des cadeaux pour tout le monde !</red>"
+snowball_received: "<white><bold>« <red>SH</red> » </bold>Tu as reçu une <gradient:#ff0000:#ffffff><bold>boule de neige magique</bold></gradient> !</white>"
+usage: "Sous-commandes possibles &c/shchristmaspresents <%subcommands%>"
+# Commande joueur tapée hors de l'Avent, du monde de Noël et des emplettes : même texte qu'une commande inconnue.
+commande-fermee: "&7&l« &f&lSH &8&l» &fCommande inconnue, essayez autre chose"
+player-only: "Cette commande est &créservée aux joueurs&7."
+player-not-found: "Le joueur &c%player% &7n'est pas en ligne."
+give-usage: "Tape &c/shchristmaspresents give <joueur> [nombre]"
+give-done: "&a%amount% &7boule(s) de neige magique(s) donnée(s) à &a%player%&7."
+region-set: "Position &a%corner% &7de la zone des cadeaux définie."
+clicker-created: "Bonhomme de neige clicker &acréé&7."
+clicker-removed: "Bonhomme de neige clicker &asupprimé&7."
+clicker-none-nearby: "Aucun bonhomme de neige clicker à moins de &c3 blocs&7."
+clickers-header: "&e%count% &7bonhomme(s) de neige clicker"
+clickers-line: "&8 - &7%world% %x%, %y%, %z%"
+reload-success: "Configuration &arechargée&7, avec &e%models% &7modèles de cadeaux, les textes et les réglages."
+reload-error: "Rechargement &crefusé&7, %file% est invalide (%error%). La configuration précédente est gardée."
+info-usage: "Tape &c/shchristmaspresents info <joueur>"
+info-unknown: "Aucune donnée de clicker pour &c%player%&7."
+info-line: "&e%player% &7a &e%clicks% &7clics, niveau &e%level%&7, prochain niveau à &e%required% &7clics."
+
+erreur: "&7&l« &c&lSH &8&l» &7Un problème est survenu, rien n'a été retiré. Réessaie dans un instant."
+
+# ---------------------------------------------------------------- cadeaux du monde de Noël et clicker (MiniMessage)
+
+boule:
+  nom: "<gradient:#ff0000:#ffffff><bold>❄ Boule de neige magique ❄</bold></gradient>"
+  lore:
+    - "<dark_gray>ᴄᴏʟʟᴇᴄᴛɪᴏɴ ɴᴏᴇʟ 2026 ☃</dark_gray>"
+    - ""
+    - "<gray>Lance-la sur un cadeau du</gray>"
+    - "<gray>monde de Noël pour l'ouvrir.</gray>"
+
+clicker:
+  barre: "<white>Niveau <yellow>%level%</yellow> <dark_gray>•</dark_gray> <aqua>%clicks%</aqua><gray>/%required% clics</gray> <dark_gray>•</dark_gray> <gray>prochain niveau</gray> <white>%next_reward% boules</white></white>"
+  sous-titre: ""
+  niveau: "<bold><gray>«</gray> <green>SH</green> <dark_gray>»</dark_gray></bold> <gray>Bravo, tu passes <green>niveau %level%</green> et tu gagnes des <white>boules de neige magiques</white> !</gray>"
+  anti-afk: "<gray>Bouge un peu pour continuer à cliquer</gray>"
+
+# Monde de Noël. Titre court à l'ouverture d'un cadeau de cette rareté (village.raretes dans config.yml), absent = pas
+# de titre. a-la-main : clic sur un cadeau sans boule de neige magique en main (une fois toutes les 4 secondes).
+village:
+  # Téléport refusé vers le monde de Noël fermé (village.fermeture dans config.yml).
+  ferme: "&7&l« &e&lSH &8&l» &7Le monde de Noël ouvre le &e1er décembre&7."
+  a-la-main: "&7&l« &e&lSH &8&l» &7Ce cadeau s'ouvre avec une &eboule de neige magique&7. Clique un &ebonhomme de neige &7pour en gagner, puis lance-la sur le cadeau."
+  titres:
+    dore: "&6&lCadeau doré !"
+  sous-titres:
+    dore: "&eGros lot de Flocons !"
+
+# ---------------------------------------------------------------- Flocons
+
+flocons:
+  # Ligne de chat d'un gain donné par la commande « shchristmaspresents flocons » (récompense de quête, d'évènement,
+  # de boss…), au format des listes de récompenses. {montant} = Flocons vraiment versés ; rien quand rien n'est versé
+  # (hors période de gains, plafond). Vide = rien.
+  ligne-commande: "&8 • &b+{montant} Flocons ❄ &7(/flocons)"
+  # La même ligne pour une source précise ({source} de la commande), à la place de ligne-commande. Vide = rien.
+  lignes:
+    # Flocons du temps de jeu (JetsAntiAFKPro, toutes les 30 min) : la barre d'action suffit
+    temps: ""
+  # Barre d'action d'un gain, par source ({montant} versé, {source} = nom ci-dessous). Vide = rien.
+  gains:
+    defaut: "&b+{montant} ❄ &7{source}"
+    porte: ""
+    bienvenue: ""
+    cadeau-recu: ""
+  sources:
+    porte: "Case de l'Avent"
+    defi: "Défi du Lutin"
+    village: "Cadeau"
+    ile: "Petit cadeau"
+    temps: "Temps de jeu"
+    vote: "Vote"
+    maison: "Maison en pain d'épice"
+    parkour: "Parkour de Noël"
+    soiree: "Mini-jeu de Noël"
+    sapin-palier: "Palier du Grand Sapin"
+    cadeau-recu: "Cadeau reçu"
+    drop: "Cadeau du ciel"
+    bienvenue: "Bienvenue"
+    retour: "Retour"
+    admin: "Bonus"
+    cargaison: "Cargaison"
+  # /flocons
+  commande:
+    entete: "&7&l« &e&lSH &8&l» &7Tu as &b{solde} ❄&7, dont &b+{jour} ❄ &7gagnés aujourd'hui."
+    hors-phase: "&7&l« &e&lSH &8&l» &7Les Flocons se gagnent du &e{avent} &7au &e{fin-gains}&7."
+    ligne: "&8 • &7{source} &b+{verse} ❄{reste}"
+    reste: " &8(&7encore &f{reste} &7plein tarif&8)"
+    plafond-reduit: " &8(&7plafond atteint, gains réduits&8)"
+    plafond-atteint: " &8(&7plafond du jour atteint&8)"
+    multiplicateur: "&7&l« &e&lSH &8&l» &7Tes gains sont multipliés par &e{facteur} &7en ce moment."
+
+# ---------------------------------------------------------------- calendrier de l'Avent
+
+calendrier:
+  pas-encore: "&7&l« &e&lSH &8&l» &7Le calendrier de l'Avent ouvre le &e{date}&7."
+  termine: "&7&l« &e&lSH &8&l» &7Le calendrier de l'Avent est terminé."
+  a-venir: "&7&l« &e&lSH &8&l» &7La case &en°{porte} &7s'ouvre le &e{date}&7."
+  deja-ouverte: "&7&l« &e&lSH &8&l» &7Tu as déjà ouvert la case &en°{porte}&7."
+  manquee: "&7&l« &6&lSH &8&l» &7La case &6n°{porte} &7ne se rattrape plus."
+  temps-de-jeu: "&7&l« &6&lSH &8&l» &7Ta case s'ouvre dans &6{minutes} min &7de jeu."
+  temps-de-jeu-barre: "&7Ta case s'ouvre dans &e{minutes} min &7de jeu"
+  ip: "&7&l« &c&lSH &8&l» &7Trop de comptes ont déjà ouvert cette case depuis ta connexion."
+  ouverte: "&7&l« &a&lSH &8&l» &7Case &an°{porte} &7ouverte ! {contenu}"
+  bienvenue: "&7&l« &a&lSH &8&l» &7Bienvenue dans l'évènement ! &b+{flocons} ❄ &7pour ta première case."
+  palier: "&7&l« &a&lSH &8&l» &a{n} cases &7ouvertes ! {contenu}"
+  # Contenu affiché à l'ouverture et sur une case ouverte ({flocons} = Flocons versés).
+  contenu:
+    defaut: "&b+{flocons} ❄"
+    "2": "&b+{flocons} ❄ &7et &f5 boules de neige magiques"
+    "4": "&b+{flocons} ❄ &7et &f2 clés ordinaires"
+    "6": "&b+{flocons} ❄ &7et &f1 LuckyBlock"
+    "9": "&b+{flocons} ❄ &7et &f1 h de fly"
+    "11": "&b+{flocons} ❄ &7et &f1 750 EXP"
+    "13": "&b+{flocons} ❄ &7et &f1 décoration Noël 2026"
+    "16": "&b+{flocons} ❄ &7et &f2 clés ordinaires"
+    "18": "&b+{flocons} ❄ &7et &f1 LuckyBlock"
+    "20": "&b+{flocons} ❄ &7et &f1 décoration Noël 2026"
+    "23": "&b+{flocons} ❄ &7et &f300 tokens"
+    "25": "&b+{flocons} ❄&7, &f2 clés de Noël &7et &f150 tokens &7!"
+  paliers-contenu:
+    "7": "&f1 clé de Noël &7offerte."
+    "14": "&f1 clé de Noël &7et &f1 décoration Noël 2026 &7offertes."
+    "21": "&f2 clés de Noël &7offertes."
+  menu:
+    titre: "&8&lNoël &8| Calendrier de l'Avent"
+    info:
+      nom: "&c&lCalendrier de l'Avent"
+      description:
+        - "&a{ouvertes}&7/{total} cases ouvertes"
+        - "&7Prochain palier &f{palier}"
+        - ""
+        - "&7Une case par jour, et 3 jours"
+        - "&7pour rattraper une case manquée."
+    porte:
+      a-venir:
+        nom: "&7Case n°{porte}"
+        lore:
+          - "&8S'ouvre le {date}"
+      ouvrable:
+        nom: "&a&lCase n°{porte}"
+        lore:
+          - "&7Elle t'attend aujourd'hui."
+          - ""
+          - "&a» Clic pour l'ouvrir"
+      rattrapable:
+        nom: "&eCase n°{porte}"
+        lore:
+          - "&7À rattraper jusqu'au {limite}."
+          - ""
+          - "&e» Clic pour l'ouvrir"
+      ouverte:
+        nom: "&2Case n°{porte}"
+        lore:
+          - "&7Ouverte"
+          - "{contenu}"
+      manquee:
+        nom: "&8Case n°{porte}"
+        lore:
+          - "&8Manquée"
+
+# ---------------------------------------------------------------- Grand Sapin
+
+sapin:
+  ferme: "&7&l« &e&lSH &8&l» &7Le Grand Sapin n'accepte pas d'offrande en ce moment."
+  ferme-veillee: "&7&l« &e&lSH &8&l» &7Le Grand Sapin a brillé pour la Veillée, merci à tous ! Garde tes Flocons pour la boutique."
+  usage: "&7&l« &e&lSH &8&l» &7Pour offrir des Flocons, tape &e/sapin offrir <nombre>&7."
+  part-complete: "&7&l« &6&lSH &8&l» &7Tu as déjà offert &6{plafond} ❄ &7aujourd'hui, le maximum. Reviens demain !"
+  manque: "&7&l« &c&lSH &8&l» &7Il te manque &c{manque} ❄&7."
+  offert: "&7&l« &a&lSH &8&l» &7Merci ! &b{montant} ❄ &7offerts, &a+{points} points&7. Le Grand Sapin est à &a{pourcent} %&7."
+  offert-pouce: "&7&l« &a&lSH &8&l» &7Merci ! &b{montant} ❄ &7offerts, &a+{points} points &7avec le coup de pouce. Le Grand Sapin est à &a{pourcent} %&7."
+  offert-complet: "&7&l« &a&lSH &8&l» &7Merci ! &b{montant} ❄ &7offerts, &a+{points} points &7pour ton rang. Le sapin est complet, rendez-vous à la Veillée !"
+  offert-partiel: "&7&l« &6&lSH &8&l» &7Tu as atteint les &6{plafond} ❄ &7du jour, le reste est resté dans ta poche."
+  rang-atteint: "&7&l« &a&lSH &8&l» &7Tu passes &eContributeur {rang} &7! Tes cadeaux de palier sont &ax{multiplicateur}&7. Encore &f{reste} &7points pour &e{suivant}&7."
+  rang-max: "&7&l« &a&lSH &8&l» &7Tu passes &eContributeur {rang} &7! Tes cadeaux de palier sont &ax{multiplicateur} &7et le titre &eVeillée étoilé &7t'attend à la Veillée."
+  palier-recu: "&7&l« &a&lSH &8&l» &7Palier &a{palier} % &7du Grand Sapin, {nom} ! Tu reçois &f{cadeau} &7en Contributeur {rang}."
+  # Étoiles de chaque rang (Contributeur ★, ★★, ★★★).
+  rangs:
+    "1": "★"
+    "2": "★★"
+    "3": "★★★"
+  # Chaque palier : nom du décor (il suit « Palier N % du Grand Sapin, »), description du menu, cadeau de chaque
+  # contributeur (liste : une ligne par rang ; texte seul : {fois:N} = N × rang).
+  paliers:
+    "20":
+      nom: "les boules rouges sont posées"
+      description:
+        - "&7Les boules rouges arrivent sur le sapin."
+      cadeau: "{fois:20} ❄"
+    "30":
+      nom: "la guirlande du bas s'allume"
+      description:
+        - "&7La guirlande du bas s'allume."
+      cadeau:
+        - "1 clé ordinaire"
+        - "2 clés ordinaires"
+        - "3 clés ordinaires"
+    "40":
+      nom: "les boules dorées sont posées"
+      description:
+        - "&7Les boules dorées arrivent sur le sapin."
+      cadeau:
+        - "1 LuckyBlock"
+        - "2 LuckyBlocks"
+        - "3 LuckyBlocks"
+    "50":
+      nom: "la guirlande du haut s'allume"
+      description:
+        - "&7La guirlande du haut s'allume et tout"
+        - "&7le serveur gagne des Flocons ×2"
+        - "&7pendant une heure."
+      cadeau: "{fois:40} ❄"
+    "60":
+      nom: "les cadeaux arrivent au pied du sapin"
+      description:
+        - "&7Les cadeaux arrivent au pied du sapin"
+        - "&7et il en pleut sur le monde de Noël."
+      cadeau:
+        - "1 clé ordinaire"
+        - "2 clés ordinaires"
+        - "3 clés ordinaires"
+    "70":
+      nom: "les lanternes s'accrochent aux branches"
+      description:
+        - "&7Des lanternes s'accrochent aux branches."
+      cadeau:
+        - "1 750 EXP"
+        - "3 500 EXP"
+        - "5 250 EXP"
+    "80":
+      nom: "les boules de givre sont posées"
+      description:
+        - "&7Les boules de givre complètent le sapin."
+      cadeau: "{fois:60} ❄"
+    "90":
+      nom: "l'étoile monte au sommet"
+      description:
+        - "&7L'étoile dorée monte au sommet,"
+        - "&7encore éteinte."
+      cadeau:
+        - "1 clé de Noël"
+        - "2 clés de Noël"
+        - "3 clés de Noël"
+    "100":
+      nom: "l'étoile s'allume pour la Veillée"
+      description:
+        - "&7Le 24 décembre à 20 h 30, l'étoile"
+        - "&7s'allume et le feu d'artifice part."
+      cadeau:
+        - "le titre Veillée"
+        - "le titre Veillée"
+        - "le titre Veillée et sa version étoilée"
+  menu:
+    titre: "&8&lNoël &8| Grand Sapin"
+    barre-pleine: "&a|"
+    barre-vide: "&8|"
+    jauge:
+      nom: "&2&lLe Grand Sapin &8• &a{pourcent} %"
+      lore:
+        - "{barre} &a{pourcent} %"
+        - ""
+        - "&7Décoré par &f{contributeurs} &7contributeurs."
+      suivant:
+        - ""
+        - "&7Au palier &e{palier} %&7, {nom}."
+        - "&7Il manque &f{manque} &7points."
+      complet:
+        - ""
+        - "&aLe sapin est complet ! Rendez-vous"
+        - "&aà la Veillée, le 24 décembre à 20 h 30."
+      veillee:
+        - ""
+        - "&7La Veillée demande &e{seuil} %&7, il"
+        - "&7manque &f{manque} &7points."
+      veillee-en-cours:
+        - ""
+        - "&6La Veillée a commencé ! Il manque"
+        - "&f{manque} &6points pour &e{seuil} %&6, jusqu'à &f{jusqua}&6."
+      veillee-passee:
+        - ""
+        - "&aLe Grand Sapin a brillé pour la Veillée."
+        - "&aMerci à tous !"
+      prevision:
+        - "&7Au rythme actuel, il sera à &f{prevision} %"
+        - "&7le 24 au soir."
+      prevision-complet:
+        - "&7Au rythme actuel, il sera complet"
+        - "&7avant la Veillée."
+      pouce:
+        - ""
+        - "&6&lCoup de pouce &6! Tes offrandes"
+        - "&6comptent ×{facteur} jusqu'au {fin}."
+    explication:
+      nom: "&e&lÀ quoi sert le Grand Sapin ?"
+      lore:
+        - "&7Tout le serveur décore ensemble le"
+        - "&7sapin du spawn. Chaque palier y pose"
+        - "&7de nouvelles décorations et fait un"
+        - "&7cadeau à chaque contributeur."
+        - ""
+        - "&7Il grandit tout seul quand tu joues,"
+        - "&7&f1 point pour {flocons-par-point} ❄ gagnés&7, et bien plus"
+        - "&7vite avec tes offrandes, &f1 point par ❄&7."
+        - ""
+        - "&7Tes points font ton rang, &e★ &7dès"
+        - "&7{min} points. Plus ton rang est haut,"
+        - "&7plus tes cadeaux de palier sont gros."
+        - ""
+        - "&7À &e{seuil} % &7le soir de la Veillée,"
+        - "&7chaque contributeur reçoit le titre"
+        - "&eVeillée&7."
+    rang:
+      nom: "&e&lContributeur {rang}"
+      nom-aucun: "&7&lPas encore contributeur"
+      aucun:
+        - "&f{total}&7/{min} points"
+        - ""
+        - "&7Encore &f{reste} &7points pour devenir"
+        - "&eContributeur ★ &7et recevoir les"
+        - "&7cadeaux des paliers."
+        - ""
+      lore:
+        - "&f{total} &7points, dont &b{offert} ❄ &7offerts"
+        - "&f{place}&7e sur {contributeurs} contributeurs"
+        - ""
+        - "&7Tes cadeaux de palier sont &ax{multiplicateur}&7."
+        - ""
+      suivant:
+        - "&7Encore &f{reste} &7points pour &e{suivant}&7,"
+        - "&7et tes cadeaux passent &ax{multiplicateur}&7."
+        - ""
+      suivant-max:
+        - "&7Encore &f{reste} &7points pour &e{suivant}&7,"
+        - "&7tes cadeaux passent &ax{multiplicateur} &7et tu auras"
+        - "&7le titre &eVeillée étoilé&7."
+        - ""
+      max:
+        - "&aRang maximum ! Le titre &eVeillée"
+        - "&eétoilé &at'attend si le sapin brille"
+        - "&apour la Veillée."
+        - ""
+      seuils:
+        - "&8★ {r1} points · ★★ {r2} · ★★★ {r3}"
+    top:
+      nom: "&6&lLes meilleurs décorateurs"
+      ligne: "&e{rang}. &f{nom} &8{etoiles} &7{valeur} points"
+      vide:
+        - "&8Personne pour l'instant"
+      pied:
+        - ""
+        - "&7Les trois premiers sont cités"
+        - "&7à la Veillée."
+    palier:
+      nom-fait: "&a✔ Palier {palier} %"
+      nom-prochain: "&e➜ Palier {palier} %"
+      nom-avenir: "&7Palier {palier} %"
+      cadeau:
+        - ""
+        - "&7Chaque contributeur reçoit &f{cadeau}&7."
+      cadeau-toi:
+        - "&7Toi, Contributeur {rang}, tu reçois &a{cadeau}&7."
+      cadeau-toi-1:
+        - "&7Monte de rang pour le doubler."
+      cadeau-pas-contributeur:
+        - "&8Deviens contributeur pour le recevoir."
+      fait:
+        - ""
+        - "&aAtteint !"
+      prochain:
+        - ""
+        - "&eProchain palier, il manque &f{manque} &epoints."
+      avenir:
+        - ""
+        - "&7Il manque &f{manque} &7points."
+      veillee-fait:
+        - ""
+        - "&aLe sapin a brillé pour la Veillée !"
+      veillee-prochain:
+        - ""
+        - "&eLe 24 décembre à 20 h 30, si le sapin"
+        - "&eest à {seuil} % ou plus."
+      veillee-avenir:
+        - ""
+        - "&7Le 24 décembre à 20 h 30, si le sapin"
+        - "&7est à {seuil} % ou plus."
+    offrande:
+      nom: "&b&lOffrir {montant} ❄"
+      lore:
+        - "&f+{points} points &7pour le sapin"
+        - "&7et pour ton rang."
+      lore-pouce:
+        - "&f+{points} points &7avec le coup de pouce,"
+        - "&7pour le sapin et pour ton rang."
+      lore-complet:
+        - "&7Le sapin est complet, &f+{points} points"
+        - "&7pour ton rang avant la Veillée."
+      clic:
+        - ""
+        - "&7&o(( &b&oCliquez pour offrir &7&o))"
+      ferme:
+        - "&7Le sapin n'accepte pas d'offrande"
+        - "&7en ce moment."
+      part-complete:
+        - "&7Tu as déjà offert &6{plafond} ❄"
+        - "&7aujourd'hui. Reviens demain !"
+    jour:
+      nom: "&e&lAujourd'hui"
+      lore:
+        - "&b{offert}&7/{plafond} ❄ offerts, encore"
+        - "&b{reste} ❄ &7possibles aujourd'hui."
+        - ""
+        - "&f+{points} points &7aujourd'hui, en comptant"
+        - "&71 point pour {flocons-par-point} ❄ gagnés en jouant."
+      pouce:
+        - ""
+        - "&6Coup de pouce ! Tes offrandes"
+        - "&6comptent ×{facteur}."
+    retour:
+      nom: "&c⤾ Retour &7(Clic)"
+      lore: ""
+
+# ---------------------------------------------------------------- carte de Noël
+
+carte:
+  tampon-obtenu: "&7&l« &a&lSH &8&l» &7Nouveau tampon sur ta carte de Noël, &a{tampon} &7(&a{n}&7/{total}) !"
+  complete: "&7&l« &a&lSH &8&l» &7Ta carte de Noël est &acomplète &7! Le &aRenne &7t'attend dans tes compagnons."
+  menu:
+    titre: "&8&lNoël &8| Carte de Noël"
+    info:
+      nom: "&c&lCarte de Noël"
+      description:
+        - "&a{n}&7/{total} tampons"
+        - ""
+        - "&7Carte complète, le compagnon"
+        - "&7Renne est à toi."
+      complete:
+        - "&a{n}&7/{total} tampons"
+        - ""
+        - "&aCarte complète !"
+    tampon-obtenu: "&a✔ {tampon}"
+    tampon-manquant: "&7{tampon}"
+  tampons:
+    village-1:
+      nom: "Premier pas"
+      description:
+        - "&7Offert à ta première visite"
+        - "&7du monde de Noël."
+    village-2:
+      nom: "Bienvenue chez le Lutin"
+      description:
+        - "&7Offert à ta première visite"
+        - "&7du monde de Noël."
+    portes:
+      nom: "7 cases"
+      description:
+        - "&7Ouvre 7 cases du calendrier"
+        - "&7de l'Avent (/calendrier)."
+    maisons:
+      nom: "Maisons en pain d'épice"
+      description:
+        - "&7Trouve 10 maisons en pain"
+        - "&7d'épice du monde de Noël."
+    parkour:
+      nom: "Parkour de Noël"
+      description:
+        - "&7Termine le parkour du"
+        - "&7monde de Noël."
+    clicker:
+      nom: "Bonhomme de neige"
+      description:
+        - "&7Atteins le niveau 15 au"
+        - "&7bonhomme de neige clicker."
+    soirees:
+      nom: "Mini-jeux de Noël"
+      description:
+        - "&7Joue 3 mini-jeux de Noël"
+        - "&7(/event)."
+    cadeau:
+      nom: "Cadeau offert"
+      description:
+        - "&7Offre un cadeau à un joueur"
+        - "&7(/cadeau)."
+    defis:
+      nom: "Défis du Lutin"
+      description:
+        - "&7Réussis 20 défis du Lutin."
+    sapin:
+      nom: "Grand Sapin"
+      description:
+        - "&7Offre 500 ❄ au Grand Sapin"
+        - "&7(/sapin)."
+
+# ---------------------------------------------------------------- boutique
+
+boutique:
+  fermee-avant: "&7&l« &e&lSH &8&l» &7La boutique ouvre le &e{date}&7."
+  fermee: "&7&l« &e&lSH &8&l» &7La boutique est fermée."
+  requiert: "&7&l« &6&lSH &8&l» &7Disponible après &6« {article} »&7."
+  deja: "&7&l« &e&lSH &8&l» &7Tu as déjà &e{article}&7."
+  limite-totale: "&7&l« &6&lSH &8&l» &7Tu as atteint la limite pour &6{article}&7."
+  limite-jour: "&7&l« &6&lSH &8&l» &7Limite du jour atteinte pour &6{article}&7, reviens demain."
+  manque: "&7&l« &c&lSH &8&l» &7Il te manque &c{manque} ❄ &7pour &c{article}&7."
+  achete: "&7&l« &a&lSH &8&l» &7Tu as acheté &a{article} &7pour &b{prix} ❄&7."
+  indisponible: "&7&l« &e&lSH &8&l» &e{article} &7arrive bientôt."
+  bientot: "&7&l« &e&lSH &8&l» &e{article} &7arrive le &e{date}&7."
+  # Limites d'un article (placeholder article_<id>_limite).
+  limite:
+    jour-total: "{jour} par jour, {achats}/{total} achetées"
+    jour: "{jour} par jour"
+    total: "{achats}/{total} achetées"
+    unique: ""
+  # Nom de chaque article dans les messages.
+  articles:
+    boules: "10 boules de neige magiques"
+    deco1: "Sapin illuminé"
+    deco2: "Couronne de l'Avent"
+    deco3: "Boule à neige"
+    deco4: "Casse-noisette"
+    deco5: "Traîneau de cadeaux"
+    deco6: "Sucre d'orge géant"
+    titre-givre: "Titre Givre"
+    particule-aurore: "Particule Aurore"
+    cle: "Clé de Noël"
+    luckyblock: "LuckyBlock Jaune"
+    fly: "Fly 4 h"
+    pain-epices: "Compagnon Pain d'épices"
+    deco-rare: "Carrousel de Noël"
+    titre-givre-anime: "Titre Givre animé"
+
+# ---------------------------------------------------------------- cadeaux entre joueurs (/cadeau)
+
+cadeau:
+  usage: "&7&l« &e&lSH &8&l» &7Pour offrir des Flocons, tape &e/cadeau <joueur> <montant>&7."
+  ferme: "&7&l« &e&lSH &8&l» &7Les cadeaux ne s'envoient pas en ce moment."
+  montant: "&7&l« &6&lSH &8&l» &7Un cadeau va de &6{min} &7à &6{max} ❄&7."
+  inconnu: "&7&l« &c&lSH &8&l» &7Joueur inconnu, &c{joueur}&7."
+  soi-meme: "&7&l« &6&lSH &8&l» &7Tu ne peux pas t'offrir un cadeau."
+  limite-envoyes: "&7&l« &6&lSH &8&l» &7Tu as déjà offert &6{n} cadeaux &7aujourd'hui."
+  limite-recus: "&7&l« &6&lSH &8&l» &6{joueur} &7a déjà reçu &6{n} cadeaux &7aujourd'hui."
+  temps-donneur: "&7&l« &6&lSH &8&l» &7Il faut &6{heures} h &7de jeu pour offrir un cadeau."
+  temps-receveur: "&7&l« &6&lSH &8&l» &6{joueur} &7n'a pas encore &6{heures} h &7de jeu."
+  meme-connexion: "&7&l« &c&lSH &8&l» &7Pas de cadeau entre comptes de la même connexion."
+  manque: "&7&l« &c&lSH &8&l» &7Il te manque &c{manque} ❄&7."
+  envoye: "&7&l« &a&lSH &8&l» &7Cadeau de &b{montant} ❄ &7envoyé à &a{joueur}&7 !"
+  recu: "&7&l« &a&lSH &8&l» &a{joueur} &7t'a offert un cadeau ! Clic droit pour l'ouvrir."
+  recus-absent: "&7&l« &a&lSH &8&l» &7Tu as reçu &a{n} cadeau(x) &7pendant ton absence ! Clic droit pour les ouvrir."
+  pas-pour-toi: "&7&l« &6&lSH &8&l» &7Ce cadeau est pour &6{joueur}&7."
+  deja-ouvert: "&7&l« &c&lSH &8&l» &7Ce cadeau a déjà été ouvert."
+  ouvert: "&7&l« &a&lSH &8&l» &7Le cadeau de &a{joueur} &7contenait &b{montant} ❄&7 !"
+  objet:
+    nom: "&c&lCadeau de {joueur}"
+    lore:
+      - "&7Clic droit pour l'ouvrir."
+
+# ---------------------------------------------------------------- petits cadeaux sur l'île
+
+ile:
+  trouve: "&7&l« &a&lSH &8&l» &7Tu as trouvé un &apetit cadeau &7! Clic droit pour l'ouvrir. &8({n}/{max} aujourd'hui)"
+  ferme: "&7&l« &e&lSH &8&l» &7Les petits cadeaux ne s'ouvrent plus."
+  objet:
+    nom: "&a&lPetit cadeau"
+    lore:
+      - "&7Clic droit pour l'ouvrir."
+
+# ---------------------------------------------------------------- Drop (cadeaux du ciel)
+
+drop:
+  attrape: "&7&l« &a&lSH &8&l» &7Tu as attrapé un &acadeau du ciel &7!"
+  objet:
+    nom: "&c&lCadeau du ciel"
+    lore:
+      - "&7Attrape-le !"
+  # Message propre à une récompense de drops.recompenses, à la place de drop.attrape : drop.recompenses.<id>.
+
+# ---------------------------------------------------------------- retour des absents
+
+retour:
+  bienvenue: "&7&l« &a&lSH &8&l» &7Content de te revoir ! Tes Flocons sont multipliés par &a{facteur} &7pendant &a{heures} h&7."
+
+# ---------------------------------------------------------------- récapitulatif (livre « Mon Noël »)
+
+recap:
+  donne: "&7&l« &a&lSH &8&l» &7Ton livre &aMon Noël {annee} &7est dans ton inventaire."
+  titre: "Mon Noël {annee}"
+  auteur: "SkyHand"
+  rang: "&0Contributeur &2{etoiles} &8(n°{place})"
+  sans-rang: "&8Pas contributeur cette année"
+  # Une entrée par page, \n pour un retour à la ligne.
+  pages:
+    - "&4&lMon Noël {annee}\n\n&0{pseudo}, voici ton Noël sur SkyHand.\n\n&2{portes}&0/{portes-total} cases de l'Avent\n&2{tampons}&0/{tampons-total} tampons sur ta carte\n&9{flocons} ❄ &0gagnés"
+    - "&4&lGrand Sapin\n\n&2{sapin} &0points offerts\n{rang}\n\n&4&lCadeaux\n\n&2{cadeaux} &0cadeau(x) offert(s)\n\n&8Merci, et à l'année prochaine !"
+
+# ---------------------------------------------------------------- placeholders
+
+placeholders:
+  # %shchristmaspresents_sapin_etat_ligne% (barre de boss, hologramme)
+  sapin-etat:
+    suivant: "&7au palier &f{palier} %&7, {nom}"
+    veillee: "&7la Veillée demande &f{seuil} %"
+    complet: "&acomplet, rendez-vous à la Veillée"
+    pouce: "&6coup de pouce, offrandes ×{facteur}"
+    passee: "&aa brillé pour la Veillée"
+    ferme: ""
+  # %shchristmaspresents_sapin_rang_ligne% (scoreboard)
+  sapin-rang:
+    aucun: "&7{points} points, encore &f{reste} &7pour &e★"
+    rang: "&eContributeur {rang} &7({points} points)"
+
+  # %shchristmaspresents_porte_ligne%
+  porte-ligne:
+    avant: "&7La case n°1 s'ouvre le {date}"
+    attend: "&aTa case n°{porte} t'attend !"
+    temps: "&7Ta case s'ouvre dans {minutes} min de jeu"
+    rattraper-une: "&e1 case à rattraper"
+    rattraper: "&e{n} cases à rattraper"
+    ouverte: "&7Case n°{porte} déjà ouverte, à demain"
+    fin: "&7Le calendrier est terminé"
+  # %shchristmaspresents_phase_ligne% ({avent}, {village}, {veillee}, {fin-gains}, {emplettes}, {cloture}, {apres})
+  phase-ligne:
+    avant: "&7L'Avent commence le {avent}"
+    avent: "&7Une case par jour, le monde de Noël ouvre le {village}"
+    village: "&7Le monde de Noël est ouvert jusqu'au {cloture}"
+    emplettes: "&7Dernières emplettes jusqu'au {cloture}"
+    cloture: "&7Noël est fini, merci d'avoir participé !"
+    apres: "&7Noël est fini, merci d'avoir participé !"
+  # %shchristmaspresents_article_<id>_ligne%
+  article-ligne:
+    ok: "&7&o(( &a&oCliquez pour acheter &7&o))"
+    manque: "&cIl te manque {manque} ❄"
+    deja: "&7Déjà obtenu"
+    limite-totale: "&7Limite atteinte"
+    limite-jour: "&7Limite du jour atteinte, reviens demain"
+    requiert: "&7Disponible après « {article} »"
+    indisponible: "&7Bientôt disponible"
+    bientot: "&7En vente le {date}"
+    fermee: "&7Boutique fermée"
+
+# ---------------------------------------------------------------- administration
+
+admin:
+  joueur-inconnu: "&7&l« &c&lSH &8&l» &7Aucun joueur ne s'appelle &c{joueur}&7."
+  joueur-hors-ligne: "&7&l« &c&lSH &8&l» &c{joueur} &7n'est pas en ligne."
+  hors-gains: "&7&l« &e&lSH &8&l» &7Hors de la période de gains, rien n'est compté."
+  redemarrage-requis: "&7&l« &6&lSH &8&l» &7annee et base-de-donnees changent au prochain démarrage."
+  info-flocons: "&e{joueur} &7a gagné &b{total} ❄&7, dont &b+{jour} &7aujourd'hui, multiplicateur &e{facteur}"
+  info-evenement: "&7Cases &e{portes}&7, tampons &e{tampons}/{tampons-total}&7, sapin &e{sapin}&7, cadeaux offerts &e{cadeaux}&7, livraisons en attente &e{livraisons}"
+  flocons-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents flocons <joueur> <montant> <source>"
+  source-inconnue: "&7&l« &c&lSH &8&l» &7La source &c{source} &7n'existe pas."
+  flocons-fait: "&7&l« &a&lSH &8&l» &a{joueur} &7reçoit &b{verse} ❄ &7(&f{montant} &7de base, {source})."
+  multiplicateur-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents multiplicateur <facteur> <minutes>"
+  multiplicateur-fait: "&7&l« &a&lSH &8&l» &7Flocons &a×{facteur} &7pendant &a{minutes} min&7."
+  multiplicateur-arrete: "&7&l« &a&lSH &8&l» &7Multiplicateur global arrêté."
+  compteur-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents compteur <joueur> <id> [n]"
+  compteur-fait: "&7&l« &a&lSH &8&l» &7Le compteur &a{compteur} &7de &a{joueur} &7est à &f{valeur}&7."
+  tampon-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents tampon <joueur> <id>"
+  tampon-inconnu: "&7&l« &c&lSH &8&l» &7Le tampon &c{tampon} &7n'existe pas."
+  tampon-fait: "&7&l« &a&lSH &8&l» &7Tampon &a{tampon} &7accordé à &a{joueur}&7."
+  tampon-deja: "&7&l« &e&lSH &8&l» &e{joueur} &7a déjà le tampon &e{tampon}&7."
+  acheter-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents acheter <joueur> <article>"
+  article-inconnu: "&7&l« &c&lSH &8&l» &7L'article &c{article} &7n'existe pas."
+  sapin-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents sapin <info|cible <points>|ajouter <joueur> <points>|veillee>"
+  sapin-info: "&7&l« &e&lSH &8&l» &7Grand Sapin à &a{pourcent} % &7(&f{points} &7points, cible &f{cible} &7{origine}, départ &f{depart} %&7), &f{contributeurs} &7contributeurs ({rangs}), paliers atteints &f{paliers}&7, prévision &f{prevision}&7, coup de pouce &f{pouce}&7, Veillée &f{veillee}&7."
+  sapin-cible-config: "de config.yml"
+  sapin-cible-commande: "réglée par commande"
+  sapin-ajoute: "&7&l« &a&lSH &8&l» &f{points} &7points ajoutés à &a{joueur}&7, sapin à &a{pourcent} %&7."
+  sapin-palier: "&7&l« &a&lSH &8&l» &7Palier &a{palier} % &7lancé pour &f{en-ligne} &7contributeur(s) en ligne et &f{plus-tard} &7à leur connexion."
+  sapin-veillee-absent: "&7&l« &c&lSH &8&l» &7Aucun palier marqué veillee dans la config."
+  sapin-veillee-fait: "&7&l« &e&lSH &8&l» &7Le palier de la Veillée est déjà parti."
+  sapin-veillee-refus: "&7&l« &6&lSH &8&l» &7Jauge à &6{pourcent} %&7, il faut &6{seuil} % &7pour la Veillée."
+  drop-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents drop <zone> <secondes> <nombre>"
+  drop-zone-inconnue: "&7&l« &c&lSH &8&l» &7La zone &c{zone} &7n'existe pas, zones possibles {zones}."
+  drop-monde-absent: "&7&l« &c&lSH &8&l» &7Le monde &c{monde} &7n'est pas chargé."
+  drop-lance: "&7&l« &a&lSH &8&l» &f{nombre} &7cadeaux du ciel sur &a{zone} &7pendant &f{secondes} s&7."
+  horloge-interdite: "&7&l« &c&lSH &8&l» &7Horloge de test désactivée (test.horloge-autorisee)."
+  horloge-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents horloge <AAAA-MM-JJTHH:MM|reel>"
+  horloge-etat: "&7&l« &e&lSH &8&l» &7Heure de l'évènement &e{heure} &7({test}), phase &e{phase}&7."
+  # {test} de horloge-etat : horloge de test ou heure réelle.
+  horloge-test: "test"
+  horloge-reelle: "réelle"
+  bilan-calcul: "&7&l« &e&lSH &8&l» &7Bilan en cours…"
+  bilan-fait: "&7&l« &a&lSH &8&l» &7Bilan écrit dans &a{fichier} &7(et en console)."
+  tous-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents tous [monde] <commande avec {joueur}>"
+  tous-fait: "&7&l« &a&lSH &8&l» &7Commande lancée pour &a{n} &7joueur(s)."
+  sapin-veillee-passee: "passée"
+

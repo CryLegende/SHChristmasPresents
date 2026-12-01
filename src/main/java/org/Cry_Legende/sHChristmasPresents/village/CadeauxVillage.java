@@ -607,26 +607,34 @@ public final class CadeauxVillage implements Listener {
         if (section == null) {
             return;
         }
-        for (String commande : section.getStringList("commandes")) {
-            String c = commande.replace("%player%", joueur.getName()).replace("{joueur}", joueur.getName());
-            if (c.startsWith("msg:")) {
-                joueur.sendMessage(MiniMessage.miniMessage().deserialize(c.substring(4)));
-            } else {
-                try {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.startsWith("/") ? c.substring(1) : c);
-                } catch (RuntimeException e) {
-                    plugin.getLogger().warning("Commande de cadeau en erreur : " + c + " (" + e.getMessage() + ")");
+        // Les commandes se jouent tout de suite, sur ce fil : les Flocons de village qu'elles versent sont comptés pour le titre.
+        int verse;
+        plugin.flocons().debutVillage(joueur.getUniqueId());
+        try {
+            for (String commande : section.getStringList("commandes")) {
+                String c = commande.replace("%player%", joueur.getName()).replace("{joueur}", joueur.getName());
+                if (c.startsWith("msg:")) {
+                    joueur.sendMessage(MiniMessage.miniMessage().deserialize(c.substring(4)));
+                } else {
+                    try {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.startsWith("/") ? c.substring(1) : c);
+                    } catch (RuntimeException e) {
+                        plugin.getLogger().warning("Commande de cadeau en erreur : " + c + " (" + e.getMessage() + ")");
+                    }
                 }
             }
+        } finally {
+            verse = plugin.flocons().finVillage(joueur.getUniqueId());
         }
         if (section.getBoolean("feu-artifice", false)) {
             feuDArtifice(position);
         }
+        // Titre après les commandes : {montant} = Flocons vraiment versés par cette ouverture (après plafond du jour et multiplicateurs)
         String titre = "village.titres." + rarete;
         if (plugin.messages().existe(titre)) {
             String sousTitre = "village.sous-titres." + rarete;
-            joueur.showTitle(Title.title(plugin.messages().texte(titre),
-                    plugin.messages().existe(sousTitre) ? plugin.messages().texte(sousTitre) : net.kyori.adventure.text.Component.empty(),
+            joueur.showTitle(Title.title(plugin.messages().texte(titre, "{montant}", verse),
+                    plugin.messages().existe(sousTitre) ? plugin.messages().texte(sousTitre, "{montant}", verse) : net.kyori.adventure.text.Component.empty(),
                     Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1500), Duration.ofMillis(500))));
         }
     }

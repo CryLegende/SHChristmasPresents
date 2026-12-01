@@ -31,7 +31,7 @@ public final class Messages {
             .character('&').hexColors().build();
 
     /** Sections de messages.yml dont les clés sont des entrées de config.yml : jamais recopiées depuis le jar. */
-    private static final String[] CONTENUS = {"calendrier.contenu", "calendrier.paliers-contenu", "sapin.rangs",
+    static final String[] CONTENUS = {"calendrier.contenu", "calendrier.paliers-contenu", "sapin.rangs",
             "sapin.paliers", "carte.tampons", "boutique.articles", "flocons.lignes", "flocons.gains", "flocons.sources",
             "village.titres", "village.sous-titres", "drop.recompenses"};
 

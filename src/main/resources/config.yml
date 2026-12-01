@@ -185,7 +185,9 @@ portefeuille:
 #   au-dela          Facteur de la part au-delà du plafond (0.25 = un quart ; 0 = plus rien).
 #   multiplicateurs  false : ni multiplicateur global, ni fenêtre, ni bonus de retour.
 #   sapin            Points de jauge du sapin par Flocon de base.     sapin-fixe   Points de jauge par gain.
-# Nom affiché et barre d'action de chaque source : messages.yml, flocons.sources et flocons.gains.
+# Nom affiché et barre d'action de chaque source : messages.yml, flocons.sources et flocons.gains. Au-delà du plafond
+# (au-dela sous 1), le joueur voit flocons.gains-reduits au moment du gain, et une fois par jour flocons.plafond-atteint
+# (flocons.plafond-atteint-zero quand au-dela vaut 0).
 sources:
   porte:
     sapin-fixe: 5

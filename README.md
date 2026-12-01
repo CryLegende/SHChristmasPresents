@@ -20,7 +20,9 @@ Le moteur de Noël d'Opale. Tout tourne autour d'une horloge à l'heure de Paris
 - **Flocons** : un seul chemin pour les gains (`/shchristmaspresents flocons <joueur> <montant> <source>`), avec un
   plafond par jour et par source, un rendement réduit au-delà, des multiplicateurs (global, fenêtres datées dont une
   « sous la médiane », bonus de retour) plafonnés, un journal de chaque gain. Le portefeuille est PlayerPoints, piloté
-  par commandes (aucun appel à son API).
+  par commandes (aucun appel à son API). Quand le plafond du jour réduit un gain, le joueur le voit au moment du gain :
+  barre d'action « gains réduits » (même quand rien n'est versé) et, une fois par jour et par source, un message de
+  chat qui dit pourquoi ; les titres des cadeaux du village annoncent les Flocons vraiment versés.
 - **Calendrier de l'Avent** (`/calendrier`) : 25 portes, 3 jours de rattrapage, temps de jeu minimal, 2 comptes par
   empreinte d'IP et par porte, paliers à 7, 14 et 21 portes, porte 25 spéciale, cadeau de bienvenue à la 1re porte.
 - **Grand Sapin** (`/sapin`) : jauge commune qui se décore palier par palier (commandes serveur de chaque palier, par

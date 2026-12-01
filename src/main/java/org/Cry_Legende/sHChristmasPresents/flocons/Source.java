@@ -25,6 +25,11 @@ public record Source(String id, int plafondJour, double auDela, boolean multipli
                 Math.max(0, section.getInt("sapin-fixe", 0)));
     }
 
+    /** Ce que le plafond du jour fait d'un gain de ce montant de base, {@code dejaCompte} Flocons de base étant déjà comptés. */
+    public Plafond plafond(int montant, long dejaCompte) {
+        return Plafond.calculer(plafondJour, auDela, montant, dejaCompte);
+    }
+
     /** Points de jauge du sapin pour un gain de ce montant de base. */
     public int pointsSapin(int montant) {
         return sapinFixe + (int) Math.round(sapinParUnite * montant);

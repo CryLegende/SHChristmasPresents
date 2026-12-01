@@ -19,10 +19,15 @@ import java.util.UUID;
  */
 public final class Flocons {
 
+    /** Source des gains d'un cadeau du village (commandes de village.raretes). */
+    private static final String SOURCE_VILLAGE = "village";
+
     private final SHChristmasPresents plugin;
     private final Comptes comptes;
     private final Multiplicateurs multiplicateurs;
     private final Portefeuille portefeuille;
+    /** Flocons de village versés pendant l'ouverture d'un cadeau en cours, par joueur (voir {@link #debutVillage}). */
+    private final VersesEnCours versesVillage = new VersesEnCours();
     private volatile Map<String, Source> sources = Map.of();
 
     public Flocons(SHChristmasPresents plugin, Comptes comptes, Multiplicateurs multiplicateurs, Portefeuille portefeuille) {
@@ -88,13 +93,9 @@ public final class Flocons {
         Comptes.Compte compte = comptes.compte(uuid, pseudo, jour);
         long[] duJour = compte.parSource.computeIfAbsent(sourceId, k -> new long[2]);
 
-        double effectif = montant;
-        if (source.plafondJour() > 0) {
-            long dans = Math.max(0, Math.min(montant, source.plafondJour() - duJour[0]));
-            effectif = dans + (montant - dans) * source.auDela();
-        }
+        Plafond plafond = source.plafond(montant, duJour[0]);
         double facteur = source.multiplicateurs() ? multiplicateurs.total(uuid) : 1;
-        double exact = effectif * facteur + compte.restes.getOrDefault(sourceId, 0.0);
+        double exact = plafond.effectif() * facteur + compte.restes.getOrDefault(sourceId, 0.0);
         int verse = (int) Math.floor(exact + 1e-9);
         compte.restes.put(sourceId, Math.max(0, exact - verse));
 
@@ -113,15 +114,53 @@ public final class Flocons {
                 plugin.sapin().contribuer(uuid, pseudo, points, false);
             }
         }
+        if (SOURCE_VILLAGE.equals(sourceId)) {
+            versesVillage.ajouter(uuid, verse);
+        }
         Player enLigne = Bukkit.getPlayer(uuid);
-        if (enLigne != null && verse > 0) {
-            String cle = "flocons.gains." + sourceId;
-            if (!plugin.messages().existe(cle)) {
-                cle = "flocons.gains.defaut";
-            }
-            plugin.messages().barre(enLigne, cle, "{montant}", verse, "{source}", nomSource(sourceId));
+        if (enLigne != null) {
+            annoncer(enLigne, sourceId, verse, plafond);
         }
         return verse;
+    }
+
+    /**
+     * Ce que le joueur voit d'un gain : la barre d'action de la source quand quelque chose est versé ; quand le plafond du
+     * jour réduit le gain (au-dela entre 0 et 1), la barre « gains réduits » à la place, même si rien n'est versé (les
+     * fractions se reportent) ; au premier gain réduit du jour, un message de chat qui dit pourquoi. Une source dont le
+     * plafond ne laisse plus rien (au-dela à 0) garde sa barre normale et n'ajoute que le message de chat.
+     */
+    private void annoncer(Player joueur, String sourceId, int verse, Plafond plafond) {
+        var messages = plugin.messages();
+        String source = nomSource(sourceId);
+        if (plafond.barreReduite()) {
+            messages.barre(joueur, "flocons.gains-reduits", "{montant}", verse, "{source}", source, "{pourcent}", plafond.pourcent());
+        } else if (verse > 0) {
+            String cle = "flocons.gains." + sourceId;
+            if (!messages.existe(cle)) {
+                cle = "flocons.gains.defaut";
+            }
+            messages.barre(joueur, cle, "{montant}", verse, "{source}", source);
+        }
+        if (plafond.message()) {
+            messages.envoyer(joueur, "flocons.plafond-atteint", "{source}", source, "{pourcent}", plafond.pourcent());
+        } else if (plafond.messageZero()) {
+            messages.envoyer(joueur, "flocons.plafond-atteint-zero", "{source}", source, "{pourcent}", plafond.pourcent());
+        }
+    }
+
+    /**
+     * Début d'un cadeau du village : les Flocons de la source village versés à ce joueur à partir de maintenant sont
+     * comptés, pour que le titre du cadeau annonce ce que l'ouverture a vraiment rapporté. Fil principal ; à finir par
+     * {@link #finVillage(UUID)}.
+     */
+    public void debutVillage(UUID uuid) {
+        versesVillage.debut(uuid);
+    }
+
+    /** Fin d'un cadeau du village : Flocons vraiment versés depuis {@link #debutVillage(UUID)} (0 si rien), compte effacé. */
+    public int finVillage(UUID uuid) {
+        return versesVillage.fin(uuid);
     }
 
     /** Nom affiché d'une source (messages.yml flocons.sources.&lt;id&gt;). */

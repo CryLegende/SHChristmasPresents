@@ -46,7 +46,8 @@ clicker:
   anti-afk: "<gray>Bouge un peu pour continuer à cliquer</gray>"
 
 # Monde de Noël. Titre court à l'ouverture d'un cadeau de cette rareté (village.raretes dans config.yml), absent = pas
-# de titre. a-la-main : clic sur un cadeau sans boule de neige magique en main (une fois toutes les 4 secondes).
+# de titre ; {montant} (titre et sous-titre) = Flocons vraiment versés par cette ouverture, plafond du jour et
+# multiplicateurs compris. a-la-main : clic sur un cadeau sans boule de neige magique en main (une fois toutes les 4 secondes).
 village:
   # Téléport refusé vers le monde de Noël fermé (village.fermeture dans config.yml).
   ferme: "&7&l« &e&lSH &8&l» &7Le monde de Noël ouvre le &e1er décembre&7."
@@ -54,7 +55,7 @@ village:
   titres:
     dore: "&6&lCadeau doré !"
   sous-titres:
-    dore: "&e+25 ❄"
+    dore: "&e+{montant} ❄"
 
 # ---------------------------------------------------------------- Flocons
 
@@ -73,6 +74,16 @@ flocons:
     porte: ""
     bienvenue: ""
     cadeau-recu: ""
+  # Barre d'action d'un gain que le plafond du jour réduit (source avec plafond-jour et un au-dela entre 0 et 1 dans
+  # config.yml), à la place de celle de flocons.gains. Envoyée même quand rien n'est versé : les fractions se reportent.
+  # {montant} = Flocons versés, {source} = nom de la source, {pourcent} = au-dela en pour cent. Vide = rien.
+  gains-reduits: "&b+{montant} Flocons ❄ &8(&7plafond du jour atteint, {pourcent} % du gain jusqu'à minuit&8)"
+  # Message de chat envoyé une seule fois par joueur, par source et par jour, au premier gain réduit par le plafond
+  # ({source}, {pourcent}). Vide = rien.
+  plafond-atteint: "&7&l« &e&lSH &8&l» &7Plafond du jour atteint pour les &f{source}&7, la suite rapporte &f{pourcent} % &7jusqu'à minuit &8(/flocons)"
+  # La même chose pour une source dont au-dela est à 0 : plus rien n'est versé après le plafond. Barre d'action
+  # inchangée. Vide = rien.
+  plafond-atteint-zero: "&7&l« &e&lSH &8&l» &7Plafond du jour atteint pour les &f{source}&7, plus rien jusqu'à minuit &8(/flocons)"
   sources:
     porte: "Case de l'Avent"
     defi: "Défi du Lutin"
