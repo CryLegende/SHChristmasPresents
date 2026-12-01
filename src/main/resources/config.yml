@@ -1,10 +1,13 @@
-# SHChristmasPresents 2.0
+# SHChristmasPresents 2.3
 #
 # L'évènement de Noël d'Opale : horloge et phases, Flocons (portefeuille PlayerPoints piloté par commandes), calendrier
 # de l'Avent, Grand Sapin, carte de Noël, boutique, cadeaux entre joueurs, petits cadeaux sur l'île, cadeaux du village
 # à la boule de neige, bonhommes de neige clicker, pluie de cadeaux (Drop), retour des absents, livre « Mon Noël » et
-# bilan. Données en MariaDB, tables shxmas_* avec une colonne annee : changer annee repart de zéro sans rien effacer.
+# bilan. Cadeaux et bonhommes de neige sont montrés par paquets (packetevents) : aucune entité côté serveur. Données en
+# MariaDB, tables shxmas_* avec une colonne annee : changer annee repart de zéro sans rien effacer.
 # Un seul serveur (Opale), rien à synchroniser. Toutes les heures sont celles du fuseau, jamais celle du système.
+# Une nouvelle version du plugin ajoute seule ses nouvelles options à ce fichier et à messages.yml, sans rien changer
+# au reste.
 #
 # Phases (dates:) : avant → avent → village → emplettes → cloture → apres.
 #   Gains de Flocons de avent jusqu'à fin-gains ; boutique de village jusqu'à cloture ; cadeaux entre joueurs de avent
@@ -278,10 +281,13 @@ calendrier:
       - 41
       - 49
     case-info: 4
+    # Objet de la case info (materiau, modele, lueur, tete comme les objets plus bas).
+    objet-info:
+      materiau: CLOCK
     # Pas de bordure : les cases manquées sont déjà des vitres noires.
     cadre: AIR
-    # Vitres de couleur à ces cases, avant le cadre (absent = aucune).
-    accent: RED_STAINED_GLASS_PANE
+    # Vitres de couleur à ces cases, avant le cadre (AIR ou absent = aucune).
+    accent: AIR
     cases-accent: [3, 5, 9, 17]
     # Objet de chaque état (materiau, modele = item_model, lueur, tete = texture base64 d'une PLAYER_HEAD).
     objets:
@@ -460,6 +466,24 @@ sapin:
     cadre: BLACK_STAINED_GLASS_PANE
     accent: RED_STAINED_GLASS_PANE
     cases-accent: [3, 5, 11, 15, 39, 41]
+    # Nombre de traits de la jauge (sapin.menu.barre-pleine et barre-vide de messages.yml).
+    longueur-barre: 20
+    # Objet de chaque case (materiau, modele = item_model, lueur, tete = texture base64 d'une PLAYER_HEAD).
+    objets:
+      jauge:
+        materiau: SPRUCE_SAPLING
+      explication:
+        materiau: BOOK
+      rang:
+        materiau: PLAYER_HEAD
+      top:
+        materiau: GOLDEN_HELMET
+      offrande:
+        materiau: SNOWBALL
+      jour:
+        materiau: CLOCK
+      retour:
+        materiau: PAPER
 
 carte:
   # Monde du village : la première entrée pendant la phase village pose les tampons « auto: premiere-visite ».
@@ -511,6 +535,11 @@ carte:
   menu:
     lignes: 4
     case-info: 4
+    # Objet de la case info, carte pas encore complète puis complète (materiau, modele, lueur, tete).
+    objet-info:
+      materiau: MAP
+    objet-info-complete:
+      materiau: FILLED_MAP
     cadre: BLACK_STAINED_GLASS_PANE
     # Vitres de couleur à ces cases, avant le cadre (absent = aucune).
     accent: RED_STAINED_GLASS_PANE
@@ -699,6 +728,14 @@ village:
   # Secondes d'attente entre deux cadeaux ouverts par un joueur.
   attente-secondes: 1
   decalage-vertical: 0.0
+  # Distance en blocs à laquelle les joueurs voient les cadeaux.
+  portee: 40
+  # Particules à l'apparition d'un cadeau et à son ouverture (en plus de celles à la couleur de la rareté) : une ligne
+  # « NOM nombre écart-x écart-y écart-z vitesse » par particule. Liste vide = aucune.
+  particules-apparition:
+    - "CLOUD 5 0.2 0.2 0.2 0.03"
+  particules-ouverture:
+    - "SNOWFLAKE 10 0.3 0.3 0.3 0.05"
   # Zone des cadeaux (/shchristmaspresents setregion 1|2).
   zone:
     monde: world
@@ -710,12 +747,14 @@ village:
     z2: -10.0
   # Raretés : chance (poids), modeles (fichiers de models/ sans extension), echelle (taille, 1 = celle du modèle),
   # vitesse-couvercle (le couvercle tremble de temps en temps comme s'il voulait s'ouvrir ; 1.5 = plus vif et plus
-  # souvent), commandes (%player% ou {joueur} ; « msg:<MiniMessage> » = message au joueur), feu-artifice (sans dégâts).
+  # souvent), commandes (%player% ou {joueur} ; « msg:<MiniMessage> » = message au joueur), feu-artifice (sans dégâts),
+  # couleur (#RRGGBB des particules à l'ouverture ; absente : rouge, bleu #5AB4FF pour rare, or #FFD24A pour dore).
   # Titre court : messages.yml village.titres. Une boule lancée qui traverse la boîte d'un cadeau l'ouvre ; un cadeau
   # n'apparaît jamais sur un escalier, une barrière, des feuilles, sous une entité (décoration, PNJ) ni dans un bloc.
   raretes:
     commun:
       chance: 68
+      couleur: "#FF0000"
       vitesse-couvercle: 1.0
       modeles:
         - cadeau_rouge
@@ -723,6 +762,7 @@ village:
         - "shchristmaspresents flocons %player% 2 village"
     rare:
       chance: 30
+      couleur: "#5AB4FF"
       echelle: 1.2
       vitesse-couvercle: 1.5
       modeles:
@@ -731,6 +771,7 @@ village:
         - "shchristmaspresents flocons %player% 4 village"
     dore:
       chance: 2
+      couleur: "#FFD24A"
       modeles:
         - rare
       feu-artifice: true
@@ -741,15 +782,23 @@ village:
 # removeclicker). echelle = taille du bonhomme. Textes : messages.yml clicker.*.
 clicker:
   echelle: 1.0
+  # Distance en blocs à laquelle les joueurs voient les bonhommes (prise en compte au démarrage, comme echelle).
+  portee: 64
   max-cps: 6
   # Son d'un clic sur le bonhomme (jeu, très fréquent) : « NOM [volume] [hauteur] », vide ou none = muet
   son: "BLOCK_SNOW_BREAK 0.5 1.5"
+  # Particules au-dessus de la tête à chaque clic : une ligne « NOM nombre écart-x écart-y écart-z vitesse » par
+  # particule. Liste vide = aucune.
+  particules:
+    - "SNOWFLAKE 7 0.3 0.4 0.3 0.05"
+    - "ITEM_SNOWBALL 3 0.2 0.2 0.2 0.1"
   # Clics pour le niveau 1, multipliés par multiplicateur-clics à chaque niveau.
   clics-niveau-1: 50
   multiplicateur-clics: 1.5
-  # Boules de neige au niveau N : boules-base + N × boules-par-niveau (192 au plus).
+  # Boules de neige au niveau N : boules-base + N × boules-par-niveau (boules-max au plus).
   boules-base: 1
   boules-par-niveau: 1
+  boules-max: 192
   anti-afk:
     # Clics sans bouger de distance-min blocs avant le blocage.
     clics-immobiles: 100

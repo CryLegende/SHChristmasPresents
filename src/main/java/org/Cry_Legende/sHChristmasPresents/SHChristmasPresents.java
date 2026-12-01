@@ -52,9 +52,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.time.DateTimeException;
@@ -71,7 +74,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * SHChristmasPresents 2.2 : le moteur de l'évènement de Noël d'Opale. Toutes les données de l'année sont en mémoire
+ * SHChristmasPresents 2.3 : le moteur de l'évènement de Noël d'Opale. Toutes les données de l'année sont en mémoire
  * (lues au démarrage) et écrites en base en file ; tout ce qui les change tourne sur le fil principal, où les
  * commandes et les événements des mondes (DivineMC, mondes en parallèle) sont renvoyés.
  */
@@ -115,13 +118,21 @@ public final class SHChristmasPresents extends JavaPlugin {
     private final Set<UUID> verrous = new HashSet<>();
     private BukkitTask ticker;
     private long derniereAnnonce = System.currentTimeMillis();
+    private volatile YamlConfiguration config = new YamlConfiguration();
+
+    /** Sections de config.yml faites d'entrées du serveur : les exemples du jar n'y sont jamais ajoutés. */
+    private static final String[] CONTENUS_CONFIG = {"actions", "connexion.phases", "chaque-jour", "fenetres", "sources",
+            "calendrier.recompenses", "calendrier.paliers", "sapin.rangs", "sapin.paliers", "carte.tampons",
+            "boutique.articles", "drops.zones", "drops.recompenses", "village.raretes"};
 
     @Override
     public void onEnable() {
         principal = Thread.currentThread();
-        saveDefaultConfig();
-        if (!new File(getDataFolder(), "messages.yml").exists()) {
-            saveResource("messages.yml", false);
+        try {
+            config = lireConfig();
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().severe("config.yml illisible, valeurs du jar utilisées : " + e.getMessage());
+            config = configDuJar();
         }
         messages = new Messages(this);
         try {
@@ -362,43 +373,62 @@ public final class SHChristmasPresents extends JavaPlugin {
         sapin.verifierPaliers();
     }
 
-    // ---- rechargement
+    // ---- config.yml
 
-    private String verifierFichiers() {
-        for (String nom : new String[]{"config.yml", "messages.yml"}) {
-            File fichier = new File(getDataFolder(), nom);
-            if (!fichier.exists()) {
-                continue;
-            }
-            try {
-                new YamlConfiguration().load(fichier);
-            } catch (IOException | InvalidConfigurationException e) {
-                Throwable cause = e.getCause() != null ? e.getCause() : e;
-                String texte = String.valueOf(cause.getMessage()).replaceAll("\\s+", " ").trim();
-                return nom + "|" + (texte.length() > 200 ? texte.substring(0, 200) + "..." : texte);
-            }
-        }
-        return null;
+    /** config.yml du serveur, complété des options nouvelles du jar (dont les valeurs servent aussi par défaut). */
+    @Override
+    public @NotNull FileConfiguration getConfig() {
+        return config;
     }
+
+    private YamlConfiguration lireConfig() throws IOException, InvalidConfigurationException {
+        return FichierConfig.charger(this, "config.yml", CONTENUS_CONFIG);
+    }
+
+    /** Valeurs du jar seulement, quand config.yml est illisible au démarrage. */
+    private YamlConfiguration configDuJar() {
+        YamlConfiguration vide = new YamlConfiguration();
+        try (InputStream in = getResource("config.yml")) {
+            if (in != null) {
+                vide.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
+            }
+        } catch (IOException ignored) {
+            // jar illisible : config vide, les valeurs par défaut du code s'appliquent
+        }
+        return vide;
+    }
+
+    /** L'erreur d'un fichier illisible, sur une ligne de 200 caractères au plus. */
+    private static String erreurLecture(Exception e) {
+        Throwable t = e instanceof InvalidConfigurationException && e.getCause() instanceof InvalidConfigurationException
+                ? e.getCause() : e;
+        Throwable cause = t.getCause() != null ? t.getCause() : t;
+        String texte = String.valueOf(cause.getMessage()).replaceAll("\\s+", " ").trim();
+        return texte.length() > 200 ? texte.substring(0, 200) + "..." : texte;
+    }
+
+    // ---- rechargement
 
     /**
      * Relit config.yml et messages.yml (refusé s'ils sont invalides : l'ancienne config reste), les modèles, et relance
      * l'apparition des cadeaux du village. Les données ne sont jamais relues. annee et base-de-donnees : au redémarrage.
      */
     public void recharger(CommandSender auteur) {
-        String erreur = verifierFichiers();
-        if (erreur != null) {
-            String[] parties = erreur.split("\\|", 2);
-            getLogger().warning("Rechargement refusé, configuration précédente gardée (" + parties[0] + " : " + parties[1] + ").");
-            auteur.sendMessage(messages.prefixe("reload-error", "%file%", parties[0], "%error%", parties[1]));
+        String fichier = "config.yml";
+        YamlConfiguration nouvelle;
+        YamlConfiguration textes;
+        try {
+            nouvelle = lireConfig();
+            fichier = "messages.yml";
+            textes = messages.lire();
+        } catch (IOException | InvalidConfigurationException e) {
+            String erreur = erreurLecture(e);
+            getLogger().warning("Rechargement refusé, configuration précédente gardée (" + fichier + " : " + erreur + ").");
+            auteur.sendMessage(messages.prefixe("reload-error", "%file%", fichier, "%error%", erreur));
             return;
         }
-        reloadConfig();
-        try {
-            messages.charger();
-        } catch (IOException | InvalidConfigurationException e) {
-            getLogger().warning("messages.yml relu avec erreur : " + e.getMessage());
-        }
+        config = nouvelle;
+        messages.utiliser(textes);
         FileConfiguration config = getConfig();
         debug = config.getBoolean("debug", false);
         appliquerReglages();

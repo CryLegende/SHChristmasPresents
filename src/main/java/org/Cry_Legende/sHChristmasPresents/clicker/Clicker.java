@@ -5,12 +5,12 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
 import org.Cry_Legende.sHChristmasPresents.SHChristmasPresents;
 import org.Cry_Legende.sHChristmasPresents.commun.Joueurs;
+import org.Cry_Legende.sHChristmasPresents.commun.Particules;
 import org.Cry_Legende.sHChristmasPresents.commun.Son;
 import org.Cry_Legende.sHChristmasPresents.rendu.Scene;
 import org.Cry_Legende.sHChristmasPresents.stockage.Base;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
@@ -72,6 +72,7 @@ public final class Clicker implements Listener {
     private final File fichierBonhommes;
     private BukkitTask ecriture;
     private volatile Son sonClic;
+    private volatile Particules particules = Particules.AUCUNE;
     private volatile String barre;
     private volatile String sousTitre;
     private volatile String niveauTexte;
@@ -88,6 +89,8 @@ public final class Clicker implements Listener {
 
     public void configurer() {
         sonClic = Son.lire(plugin.getConfig().getString("clicker.son", "BLOCK_SNOW_BREAK 0.5 1.5"), 0.5f, 1.5f);
+        particules = Particules.lire(plugin.getConfig().getStringList("clicker.particules"), plugin.getLogger(),
+                "config.yml, clicker.particules");
         barre = plugin.messages().brut("clicker.barre");
         sousTitre = plugin.messages().brut("clicker.sous-titre");
         niveauTexte = plugin.messages().brut("clicker.niveau");
@@ -157,7 +160,9 @@ public final class Clicker implements Listener {
 
     private void ajouter(Location l) {
         float echelle = (float) plugin.getConfig().getDouble("clicker.echelle", 1.0);
-        Bonhomme b = new Bonhomme(l.getWorld(), l.getX(), l.getY(), l.getZ(), l.getYaw(), echelle, modele, this::clicBonhomme);
+        int portee = plugin.getConfig().getInt("clicker.portee", 64);
+        Bonhomme b = new Bonhomme(l.getWorld(), l.getX(), l.getY(), l.getZ(), l.getYaw(), echelle, portee, modele,
+                this::clicBonhomme);
         bonhommes.add(b);
         scene.ajouter(b);
     }
@@ -308,7 +313,7 @@ public final class Clicker implements Listener {
     private int recompense(int niveau) {
         FileConfiguration c = plugin.getConfig();
         int montant = c.getInt("clicker.boules-base", 1) + niveau * c.getInt("clicker.boules-par-niveau", 1);
-        return Math.min(montant, 192);
+        return Math.min(montant, c.getInt("clicker.boules-max", 192));
     }
 
     // ---- bonhommes (fil principal)
@@ -447,8 +452,7 @@ public final class Clicker implements Listener {
         if (son != null) {
             son.jouer(joueur);
         }
-        tete.getWorld().spawnParticle(Particle.SNOWFLAKE, tete, 7, 0.3, 0.4, 0.3, 0.05);
-        tete.getWorld().spawnParticle(Particle.ITEM_SNOWBALL, tete, 3, 0.2, 0.2, 0.2, 0.1);
+        particules.jouer(tete);
         String requis = String.valueOf(clicsRequis(niveau + 1));
         String[] remplacements = {"%clicks%", String.valueOf(clics), "%required%", requis, "%level%", String.valueOf(niveau),
                 "%next_reward%", String.valueOf(recompense(niveau + 1))};

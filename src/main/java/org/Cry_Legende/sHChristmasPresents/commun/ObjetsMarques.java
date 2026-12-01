@@ -1,11 +1,11 @@
 package org.Cry_Legende.sHChristmasPresents.commun;
 
+import com.destroystokyo.paper.event.inventory.PrepareResultEvent;
 import org.bukkit.NamespacedKey;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.inventory.PrepareInventoryResultEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -51,7 +51,7 @@ public final class ObjetsMarques implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGH)
-    public void onResultat(PrepareInventoryResultEvent event) {
+    public void onResultat(PrepareResultEvent event) {
         for (ItemStack objet : event.getInventory().getContents()) {
             if (type(objet) != null) {
                 event.setResult(null);

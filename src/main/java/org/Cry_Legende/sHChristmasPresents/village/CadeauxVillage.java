@@ -4,6 +4,7 @@ import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
 import org.Cry_Legende.sHChristmasPresents.SHChristmasPresents;
+import org.Cry_Legende.sHChristmasPresents.commun.Particules;
 import org.Cry_Legende.sHChristmasPresents.rendu.Scene;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -72,6 +73,10 @@ public final class CadeauxVillage implements Listener {
     private final Map<UUID, Long> attentes = new ConcurrentHashMap<>();
     private final Map<UUID, Long> explications = new ConcurrentHashMap<>();
     private volatile Map<String, Modeles.Modele> modeles = Map.of();
+    private volatile int portee = 40;
+    private volatile Particules particulesApparition = Particules.AUCUNE;
+    private volatile Particules particulesOuverture = Particules.AUCUNE;
+    private volatile Map<String, Color> couleurs = Map.of();
     private volatile Location min;
     private volatile Location max;
     private BukkitTask tache;
@@ -90,6 +95,13 @@ public final class CadeauxVillage implements Listener {
     public void demarrer() {
         zone();
         modeles = Map.copyOf(Modeles.charger(new java.io.File(plugin.getDataFolder(), "models"), plugin.getLogger()));
+        FileConfiguration config = plugin.getConfig();
+        portee = config.getInt("village.portee", 40);
+        particulesApparition = Particules.lire(config.getStringList("village.particules-apparition"), plugin.getLogger(),
+                "config.yml, village.particules-apparition");
+        particulesOuverture = Particules.lire(config.getStringList("village.particules-ouverture"), plugin.getLogger(),
+                "config.yml, village.particules-ouverture");
+        couleurs = couleurs(config.getConfigurationSection("village.raretes"));
         nettoyer();
         if (tache != null) {
             tache.cancel();
@@ -103,6 +115,43 @@ public final class CadeauxVillage implements Listener {
 
     public int nombreModeles() {
         return modeles.size();
+    }
+
+    /** Couleur des particules d'ouverture de chaque rareté (couleur: #RRGGBB), sinon celle d'origine de la rareté. */
+    private Map<String, Color> couleurs(ConfigurationSection raretes) {
+        Map<String, Color> out = new HashMap<>();
+        if (raretes == null) {
+            return out;
+        }
+        for (String rarete : raretes.getKeys(false)) {
+            String texte = raretes.getString(rarete + ".couleur");
+            if (texte == null || texte.isBlank()) {
+                continue;
+            }
+            String hex = texte.trim().startsWith("#") ? texte.trim().substring(1) : texte.trim();
+            try {
+                if (hex.length() != 6) {
+                    throw new NumberFormatException();
+                }
+                out.put(rarete, Color.fromRGB(Integer.parseInt(hex, 16)));
+            } catch (NumberFormatException e) {
+                plugin.getLogger().warning("config.yml, village.raretes." + rarete + ".couleur : « " + texte
+                        + " » n'est pas une couleur #RRGGBB, couleur d'origine gardée.");
+            }
+        }
+        return Map.copyOf(out);
+    }
+
+    private Color couleur(String rarete) {
+        Color lue = couleurs.get(rarete);
+        if (lue != null) {
+            return lue;
+        }
+        return switch (rarete) {
+            case "rare" -> Color.fromRGB(0x5AB4FF);
+            case "dore" -> Color.fromRGB(0xFFD24A);
+            default -> Color.RED;
+        };
     }
 
     public void arreter() {
@@ -233,12 +282,13 @@ public final class CadeauxVillage implements Listener {
             return;
         }
         float lacet = r.nextFloat() * 360f;
-        Cadeau cadeau = new Cadeau(monde, place[0], place[1], place[2], lacet, echelle, vitesse, modele, rarete, this::clicMain);
+        Cadeau cadeau = new Cadeau(monde, place[0], place[1], place[2], lacet, echelle, vitesse, portee, modele, rarete,
+                this::clicMain);
         actifs.add(cadeau);
         scene.ajouter(cadeau);
         Location ici = new Location(monde, place[0], place[1], place[2]);
         plugin.son("village-apparition", ici);
-        monde.spawnParticle(Particle.CLOUD, ici.clone().add(0, 0.4, 0), 5, 0.2, 0.2, 0.2, 0.03);
+        particulesApparition.jouer(ici.clone().add(0, 0.4, 0));
         plugin.debug("Cadeau " + rarete + " (" + modele.nom + ") en " + ici.toVector());
     }
 
@@ -542,13 +592,9 @@ public final class CadeauxVillage implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, cadeau::retrecir, 5L);
         Location position = new Location(cadeau.monde(), cadeau.x(), cadeau.y(), cadeau.z());
         World monde = position.getWorld();
-        Color couleur = switch (cadeau.rarete) {
-            case "rare" -> Color.fromRGB(0x5AB4FF);
-            case "dore" -> Color.fromRGB(0xFFD24A);
-            default -> Color.RED;
-        };
-        monde.spawnParticle(Particle.DUST, position.clone().add(0, 0.6, 0), 24, 0.45, 0.45, 0.45, new Particle.DustOptions(couleur, 1.4f));
-        monde.spawnParticle(Particle.SNOWFLAKE, position.clone().add(0, 0.8, 0), 10, 0.3, 0.3, 0.3, 0.05);
+        monde.spawnParticle(Particle.DUST, position.clone().add(0, 0.6, 0), 24, 0.45, 0.45, 0.45,
+                new Particle.DustOptions(couleur(cadeau.rarete), 1.4f));
+        particulesOuverture.jouer(position.clone().add(0, 0.8, 0));
         plugin.son("village-ouverture", position);
         plugin.son("village-ouverture-cristal", position);
         // Le résultat n'est entendu que par celui qui a ouvert le cadeau, selon la rareté

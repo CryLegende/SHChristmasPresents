@@ -1,12 +1,11 @@
 package org.Cry_Legende.sHChristmasPresents.commun;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import org.Cry_Legende.sHChristmasPresents.NomsJeu;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-
-import java.util.Locale;
 
 /** Son lu en config : « NOM [volume] [hauteur] », ancien nom (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup). Vide ou « none » = muet. */
 public record Son(Sound son, float volume, float hauteur) {
@@ -48,16 +47,7 @@ public record Son(Sound son, float volume, float hauteur) {
         if (brut == null || brut.isBlank()) {
             return null;
         }
-        String s = brut.trim();
-        if (s.indexOf(':') >= 0 || s.indexOf('.') >= 0) {
-            NamespacedKey cle = NamespacedKey.fromString(s.toLowerCase(Locale.ROOT));
-            return cle == null ? null : Registry.SOUND_EVENT.get(cle);
-        }
-        try {
-            return (Sound) Sound.class.getField(s.toUpperCase(Locale.ROOT)).get(null);
-        } catch (ReflectiveOperationException | ClassCastException e) {
-            return null;
-        }
+        return NomsJeu.chercher(RegistryAccess.registryAccess().getRegistry(RegistryKey.SOUND_EVENT), brut, null, null, "son");
     }
 
     public void jouer(Player joueur) {

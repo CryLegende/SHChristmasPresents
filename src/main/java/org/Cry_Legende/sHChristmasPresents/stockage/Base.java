@@ -62,7 +62,7 @@ public final class Base {
             return thread;
         });
         try (Connection connexion = source.getConnection()) {
-            Schema.creer(connexion);
+            Schema.creer(connexion, log);
         } catch (SQLException e) {
             fermer();
             throw e;

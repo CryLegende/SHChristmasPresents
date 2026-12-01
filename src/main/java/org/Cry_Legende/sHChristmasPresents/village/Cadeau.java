@@ -48,10 +48,10 @@ final class Cadeau extends Objet3D {
     private boolean grandi;
     private long ouvertA = -1;
 
-    Cadeau(World monde, double x, double y, double z, float lacet, float echelle, double vitesse, Modeles.Modele modele,
-           String rarete, BiConsumer<Cadeau, Player> auClic) {
+    Cadeau(World monde, double x, double y, double z, float lacet, float echelle, double vitesse, int portee,
+           Modeles.Modele modele, String rarete, BiConsumer<Cadeau, Player> auClic) {
         super(monde, x, y, z, lacet, echelle, modele.pieces.toArray(new Piece[0]),
-                modele.largeur * echelle + 0.2f, modele.hauteur * echelle + 0.1f, 40);
+                modele.largeur * echelle + 0.2f, modele.hauteur * echelle + 0.1f, portee);
         this.rarete = rarete;
         this.modele = modele;
         this.vitesse = Math.max(0.3, vitesse);

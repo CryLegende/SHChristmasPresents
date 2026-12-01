@@ -44,6 +44,8 @@ public final class Carte {
     private volatile String mondeVillage = "Christmas";
     private volatile int lignes = 4;
     private volatile int caseInfo = 4;
+    private volatile ObjetConfig objetInfo = ObjetConfig.simple(Material.MAP);
+    private volatile ObjetConfig objetInfoComplete = ObjetConfig.simple(Material.FILLED_MAP);
     private volatile Material cadre = Material.BLACK_STAINED_GLASS_PANE;
     private volatile org.Cry_Legende.sHChristmasPresents.commun.Accent accent = org.Cry_Legende.sHChristmasPresents.commun.Accent.AUCUN;
 
@@ -79,6 +81,9 @@ public final class Carte {
             mondeVillage = section.getString("monde-village", "Christmas");
             lignes = section.getInt("menu.lignes", 4);
             caseInfo = section.getInt("menu.case-info", 4);
+            objetInfo = ObjetConfig.lire(section.getConfigurationSection("menu.objet-info"), ObjetConfig.simple(Material.MAP));
+            objetInfoComplete = ObjetConfig.lire(section.getConfigurationSection("menu.objet-info-complete"),
+                    ObjetConfig.simple(Material.FILLED_MAP));
             Material vitre = Material.matchMaterial(section.getString("menu.cadre", "BLACK_STAINED_GLASS_PANE"));
             cadre = vitre == null ? Material.AIR : vitre;
             accent = org.Cry_Legende.sHChristmasPresents.commun.Accent.lire(section.getConfigurationSection("menu"));
@@ -141,6 +146,11 @@ public final class Carte {
 
     int caseInfo() {
         return caseInfo;
+    }
+
+    /** Objet d'information du menu, selon que la carte est complète. */
+    ObjetConfig objetInfo(boolean complete) {
+        return complete ? objetInfoComplete : objetInfo;
     }
 
     org.Cry_Legende.sHChristmasPresents.commun.Accent accent() {

@@ -684,6 +684,9 @@ admin:
   horloge-interdite: "&7&l« &c&lSH &8&l» &7Horloge de test désactivée (test.horloge-autorisee)."
   horloge-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents horloge <AAAA-MM-JJTHH:MM|reel>"
   horloge-etat: "&7&l« &e&lSH &8&l» &7Heure de l'évènement &e{heure} &7({test}), phase &e{phase}&7."
+  # {test} de horloge-etat : horloge de test ou heure réelle.
+  horloge-test: "test"
+  horloge-reelle: "réelle"
   bilan-calcul: "&7&l« &e&lSH &8&l» &7Bilan en cours…"
   bilan-fait: "&7&l« &a&lSH &8&l» &7Bilan écrit dans &a{fichier} &7(et en console)."
   tous-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents tous [monde] <commande avec {joueur}>"

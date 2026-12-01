@@ -2,9 +2,7 @@ package org.Cry_Legende.sHChristmasPresents.calendrier;
 
 import org.Cry_Legende.sHChristmasPresents.SHChristmasPresents;
 import org.Cry_Legende.sHChristmasPresents.commun.Menu;
-import org.Cry_Legende.sHChristmasPresents.commun.ObjetConfig;
 import org.Cry_Legende.sHChristmasPresents.commun.Textes;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 import java.time.LocalDate;
@@ -28,7 +26,7 @@ final class MenuCalendrier extends Menu {
         var messages = plugin.messages();
         UUID uuid = joueur.getUniqueId();
         LocalDate jour = plugin.horloge().aujourdhui();
-        poser(calendrier.caseInfo(), ObjetConfig.simple(Material.CLOCK).creer(messages.objet("calendrier.menu.info.nom"),
+        poser(calendrier.caseInfo(), calendrier.objetInfo().creer(messages.objet("calendrier.menu.info.nom"),
                 messages.lore("calendrier.menu.info.description", "{ouvertes}", calendrier.ouvertes(uuid),
                         "{total}", calendrier.nombre(), "{palier}", calendrier.palierTexte(uuid))), null);
         List<Integer> cases = calendrier.cases();

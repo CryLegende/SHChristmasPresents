@@ -4,13 +4,13 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.Cry_Legende.sHChristmasPresents.FichierConfig;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -29,6 +29,11 @@ public final class Messages {
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.builder()
             .character('&').hexColors().build();
+
+    /** Sections de messages.yml dont les clés sont des entrées de config.yml : jamais recopiées depuis le jar. */
+    private static final String[] CONTENUS = {"calendrier.contenu", "calendrier.paliers-contenu", "sapin.rangs",
+            "sapin.paliers", "carte.tampons", "boutique.articles", "flocons.lignes", "flocons.gains", "flocons.sources",
+            "village.titres", "village.sous-titres", "drop.recompenses"};
 
     private final JavaPlugin plugin;
     private volatile YamlConfiguration yaml = new YamlConfiguration();
@@ -51,15 +56,20 @@ public final class Messages {
 
     /** Lit messages.yml en mode strict (créé depuis le jar s'il manque) et remplace les textes d'un bloc. */
     public void charger() throws IOException, InvalidConfigurationException {
-        File file = new File(plugin.getDataFolder(), "messages.yml");
-        if (!file.exists()) {
-            plugin.getDataFolder().mkdirs();
-            plugin.saveResource("messages.yml", false);
-        }
-        YamlConfiguration loaded = new YamlConfiguration();
-        loaded.load(file);
-        loaded.setDefaults(jar());
-        yaml = loaded;
+        utiliser(lire());
+    }
+
+    /**
+     * Lit messages.yml sans rien remplacer : les textes nouveaux du jar sont ajoutés au fichier du serveur (jamais les
+     * exemples des listes d'articles, de paliers, de tampons, de sources…), et ceux du jar servent par défaut.
+     */
+    public YamlConfiguration lire() throws IOException, InvalidConfigurationException {
+        return FichierConfig.charger(plugin, "messages.yml", CONTENUS);
+    }
+
+    /** Remplace les textes d'un bloc par ceux lus avec {@link #lire()}. */
+    public void utiliser(YamlConfiguration textes) {
+        yaml = textes;
     }
 
     /** Textes du jar seulement, quand messages.yml est illisible au démarrage. */

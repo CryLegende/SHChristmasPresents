@@ -49,6 +49,7 @@ public final class Calendrier {
     private volatile int lignes = 6;
     private volatile List<Integer> cases = List.of();
     private volatile int caseInfo = 4;
+    private volatile ObjetConfig objetInfo = ObjetConfig.simple(Material.CLOCK);
     private volatile Material cadre = Material.BLACK_STAINED_GLASS_PANE;
     private volatile org.Cry_Legende.sHChristmasPresents.commun.Accent accent = org.Cry_Legende.sHChristmasPresents.commun.Accent.AUCUN;
     private volatile Map<EtatPorte, ObjetConfig> objets = Map.of();
@@ -108,6 +109,7 @@ public final class Calendrier {
         List<Integer> lues = LectureConfig.entiers(menu, "cases");
         cases = lues.isEmpty() ? casesParDefaut() : List.copyOf(lues);
         caseInfo = menu == null ? 4 : menu.getInt("case-info", 4);
+        objetInfo = ObjetConfig.lire(menu == null ? null : menu.getConfigurationSection("objet-info"), ObjetConfig.simple(Material.CLOCK));
         Material vitre = menu == null ? Material.BLACK_STAINED_GLASS_PANE : Material.matchMaterial(menu.getString("cadre", "BLACK_STAINED_GLASS_PANE"));
         cadre = vitre == null ? Material.AIR : vitre;
         accent = org.Cry_Legende.sHChristmasPresents.commun.Accent.lire(menu);
@@ -381,6 +383,10 @@ public final class Calendrier {
 
     int caseInfo() {
         return caseInfo;
+    }
+
+    ObjetConfig objetInfo() {
+        return objetInfo;
     }
 
     org.Cry_Legende.sHChristmasPresents.commun.Accent accent() {

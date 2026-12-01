@@ -28,10 +28,10 @@ final class Bonhomme extends Objet3D {
     private int image = -1;
     final float lacet;
 
-    Bonhomme(World monde, double x, double y, double z, float lacet, float echelle, ModeleBonhomme modele,
+    Bonhomme(World monde, double x, double y, double z, float lacet, float echelle, int portee, ModeleBonhomme modele,
              BiConsumer<Bonhomme, Player> auClic) {
         super(monde, x, y, z, lacet, echelle, modele.pieces, ModeleBonhomme.LARGEUR * echelle,
-                ModeleBonhomme.HAUTEUR * echelle, 64);
+                ModeleBonhomme.HAUTEUR * echelle, portee);
         this.lacet = lacet;
         this.modele = modele;
         this.auClic = auClic;

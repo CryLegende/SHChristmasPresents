@@ -361,7 +361,7 @@ public final class CommandeAdmin implements CommandExecutor, TabCompleter {
         }
         if (args.length < 2) {
             m.envoyer(auteur, "admin.horloge-etat", "{heure}", plugin.horloge().local().withNano(0).toString(),
-                    "{phase}", plugin.phase().id(), "{test}", plugin.horloge().decalee() ? "test" : "réelle");
+                    "{phase}", plugin.phase().id(), "{test}", m.brut(plugin.horloge().decalee() ? "admin.horloge-test" : "admin.horloge-reelle"));
             return;
         }
         if (args[1].equalsIgnoreCase("reel")) {
@@ -377,7 +377,7 @@ public final class CommandeAdmin implements CommandExecutor, TabCompleter {
         plugin.getLogger().info("Horloge : " + plugin.horloge().local().withNano(0) + " (phase " + plugin.phase().id() + ")");
         plugin.apresChangementHorloge();
         m.envoyer(auteur, "admin.horloge-etat", "{heure}", plugin.horloge().local().withNano(0).toString(),
-                "{phase}", plugin.phase().id(), "{test}", plugin.horloge().decalee() ? "test" : "réelle");
+                "{phase}", plugin.phase().id(), "{test}", m.brut(plugin.horloge().decalee() ? "admin.horloge-test" : "admin.horloge-reelle"));
     }
 
     private void tous(CommandSender auteur, String[] args) {

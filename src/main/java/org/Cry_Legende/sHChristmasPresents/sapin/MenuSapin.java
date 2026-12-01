@@ -4,10 +4,8 @@ import net.kyori.adventure.text.Component;
 import org.Cry_Legende.sHChristmasPresents.SHChristmasPresents;
 import org.Cry_Legende.sHChristmasPresents.commun.Menu;
 import org.Cry_Legende.sHChristmasPresents.commun.Messages;
-import org.Cry_Legende.sHChristmasPresents.commun.ObjetConfig;
 import org.Cry_Legende.sHChristmasPresents.commun.Textes;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -26,7 +24,6 @@ import java.util.UUID;
  */
 final class MenuSapin extends Menu {
 
-    private static final int LONGUEUR_BARRE = 20;
     private static final String M = "sapin.menu.";
 
     private final SHChristmasPresents plugin;
@@ -79,8 +76,9 @@ final class MenuSapin extends Menu {
         boolean ouvert = sapin.ouvert();
 
         // ---- jauge
-        int pleins = (int) Math.floor(pourcent / 100 * LONGUEUR_BARRE);
-        String barre = b("barre-pleine").repeat(pleins) + b("barre-vide").repeat(LONGUEUR_BARRE - pleins);
+        int longueur = sapin.longueurBarre;
+        int pleins = (int) Math.floor(pourcent / 100 * longueur);
+        String barre = b("barre-pleine").repeat(pleins) + b("barre-vide").repeat(longueur - pleins);
         List<String> jauge = new ArrayList<>(l("jauge.lore", "{barre}", barre, "{pourcent}", Textes.pourcent(pourcent),
                 "{contributeurs}", sapin.contributeurs()));
         if (sapin.veilleePassee()) {
@@ -111,11 +109,11 @@ final class MenuSapin extends Menu {
             jauge.addAll(l("jauge.pouce", "{facteur}", Textes.facteur(sapin.pouce().facteurConfig()),
                     "{fin}", fin == null ? "" : Textes.jour(fin.toLocalDate()) + " " + Textes.heure(fin.toLocalTime())));
         }
-        poser(sapin.caseJauge, ObjetConfig.simple(Material.SPRUCE_SAPLING).creer(plugin.messages().objet(M + "jauge.nom",
+        poser(sapin.caseJauge, sapin.objetJauge.creer(plugin.messages().objet(M + "jauge.nom",
                 "{pourcent}", (int) Math.floor(pourcent)), lore(jauge)), null);
 
         // ---- à quoi ça sert
-        poser(sapin.caseExplication, ObjetConfig.simple(Material.BOOK).creer(plugin.messages().objet(M + "explication.nom"),
+        poser(sapin.caseExplication, sapin.objetExplication.creer(plugin.messages().objet(M + "explication.nom"),
                 lore(l("explication.lore", "{flocons-par-point}", sapin.floconsParPoint(), "{seuil}", Textes.facteur(sapin.seuilVeillee()),
                         "{min}", Textes.nombre(sapin.seuil(1))))), null);
 
@@ -138,7 +136,7 @@ final class MenuSapin extends Menu {
         }
         r.addAll(l("rang.seuils", "{r1}", Textes.nombre(sapin.seuil(1)), "{r2}", Textes.nombre(sapin.seuil(2)),
                 "{r3}", Textes.nombre(sapin.seuil(3))));
-        poser(sapin.caseRang, ObjetConfig.simple(Material.PLAYER_HEAD).creer(plugin.messages().objet(rang <= 0 ? M + "rang.nom-aucun" : M + "rang.nom",
+        poser(sapin.caseRang, sapin.objetRang.creer(plugin.messages().objet(rang <= 0 ? M + "rang.nom-aucun" : M + "rang.nom",
                 "{rang}", sapin.etoiles(rang)), lore(r)), null);
 
         // ---- meilleurs décorateurs
@@ -152,7 +150,7 @@ final class MenuSapin extends Menu {
             t.addAll(l("top.vide"));
         }
         t.addAll(l("top.pied"));
-        poser(sapin.caseTop, ObjetConfig.simple(Material.GOLDEN_HELMET).creer(plugin.messages().objet(M + "top.nom"), lore(t)), null);
+        poser(sapin.caseTop, sapin.objetTop.creer(plugin.messages().objet(M + "top.nom"), lore(t)), null);
 
         // ---- paliers
         List<Sapin.Palier> paliers = sapin.paliers();
@@ -199,7 +197,7 @@ final class MenuSapin extends Menu {
                         "{montant}", Textes.nombre(compte), "{points}", Textes.nombre(Math.round(compte * facteur))));
                 lo.addAll(l("offrande.clic"));
             }
-            poser(sapin.casesOffrandes.get(i), ObjetConfig.simple(Material.SNOWBALL).creer(
+            poser(sapin.casesOffrandes.get(i), sapin.objetOffrande.creer(
                     plugin.messages().objet(M + "offrande.nom", "{montant}", Textes.nombre(montant)), lore(lo)), type -> {
                 sapin.offrir(joueur, montant);
                 // l'offrande est comptée une fois le retrait vu sur le solde (quelques ticks) : menu relu ensuite
@@ -220,11 +218,11 @@ final class MenuSapin extends Menu {
         if (ouvert && sapin.pouce().actif()) {
             lj.addAll(l("jour.pouce", "{facteur}", Textes.facteur(sapin.pouce().facteurConfig())));
         }
-        poser(sapin.caseJour, ObjetConfig.simple(Material.CLOCK).creer(plugin.messages().objet(M + "jour.nom"), lore(lj)), null);
+        poser(sapin.caseJour, sapin.objetJour.creer(plugin.messages().objet(M + "jour.nom"), lore(lj)), null);
 
         // ---- retour
         if (!sapin.commandesRetour.isEmpty()) {
-            poser(sapin.caseRetour, ObjetConfig.simple(Material.PAPER).creer(plugin.messages().objet(M + "retour.nom"),
+            poser(sapin.caseRetour, sapin.objetRetour.creer(plugin.messages().objet(M + "retour.nom"),
                     lore(l("retour.lore"))), type -> {
                 joueur.closeInventory();
                 for (String c : sapin.commandesRetour) {
