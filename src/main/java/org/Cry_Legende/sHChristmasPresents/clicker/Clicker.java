@@ -118,6 +118,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
     private final List<Bonhomme> bonhommes = new ArrayList<>();
     private final File fichierBonhommes;
     private final Tempete tempete;
+    private final ChasseGrinch grinch;
     private final Map<UUID, Reveil> reveils = new HashMap<>();
     private final Map<UUID, BouleDoree> dorees = new HashMap<>();
     private final List<BouleDoree> departs = new ArrayList<>();
@@ -142,6 +143,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
         this.cle = new NamespacedKey(plugin, "clicker_snowman");
         this.fichierBonhommes = new File(plugin.getDataFolder(), "bonhommes.yml");
         this.tempete = new Tempete(plugin, scene, bonhommes, this::apresTempete);
+        this.grinch = new ChasseGrinch(plugin, scene, bonhommes, this, tempete);
     }
 
     // ---- réglages
@@ -230,6 +232,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
             b.regler(reglagesBonhommes);
         }
         tempete.configurer(c.getConfigurationSection("tempete"));
+        grinch.configurer(c.getConfigurationSection("grinch"));
     }
 
     private static double nombre(Object o, double defaut) {
@@ -447,6 +450,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
             tache = null;
         }
         tempete.arreter();
+        grinch.arreter();
         for (BouleDoree b : dorees.values()) {
             scene.retirer(b);
         }
@@ -616,6 +620,30 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
         return tempete.prochaine(plugin.horloge().maintenant());
     }
 
+    /** Le Grinch arrive tout de suite ; faux s'il est déjà là ou impossible (pas de modèle, pas de bonhomme). */
+    public boolean grinchForcer() {
+        return grinch.forcer();
+    }
+
+    /** Le Grinch en cours s'enfuit ; faux s'il n'y en a pas. */
+    public boolean grinchStopper() {
+        return grinch.stopper();
+    }
+
+    /** Des clics comptés venus d'ailleurs (coups sur le Grinch) : niveaux et récompenses comme au bonhomme. */
+    void clicExterne(Player joueur, int clics) {
+        Donnees d = donnees.computeIfAbsent(joueur.getUniqueId(), k -> new Donnees());
+        List<Integer> niveaux = new ArrayList<>(2);
+        synchronized (d) {
+            d.pseudo = joueur.getName();
+            ajouterClics(d, clics, niveaux);
+        }
+        modifies.add(joueur.getUniqueId());
+        if (!niveaux.isEmpty()) {
+            monter(joueur, niveaux, null);
+        }
+    }
+
     private void apresTempete() {
         annoncerClassement(tempete.joueursDuMonde());
     }
@@ -625,6 +653,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
     private void tic() {
         long t = scene.tick();
         tempete.tic(t);
+        grinch.tic(t);
         if (t % 10 == 0) {
             ticReveils();
         }

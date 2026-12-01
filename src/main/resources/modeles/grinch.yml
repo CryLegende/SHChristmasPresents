@@ -1,0 +1,96 @@
+# Le Grinch voleur du clicker : les pièces du PNJ de la boutique (modèle de l'équipe, têtes peintes), repère BDC.
+# Une pièce = une tête : texture (valeur base64), transformation comme dans une commande /summon (translation,
+# rotation gauche x y z w, échelle, rotation droite). Groupes animés : tete, buste, corps, bras-d, bras-g, jambe-d,
+# jambe-g. Le plugin recentre le modèle (pied à l'origine). Remplacer ce fichier change le Grinch (au reload).
+pieces:
+- nom: tibia-1
+  groupe: jambe-d
+  texture: ewogICJ0aW1lc3RhbXAiIDogMTc2Mzc0Mzk2OTE1OCwKICAicHJvZmlsZUlkIiA6ICI2NDg4Y2VjMjc4OGQ0MTI2OTk5NWMyMmY4OTdmMzA4OSIsCiAgInByb2ZpbGVOYW1lIiA6ICJBc3BlbjA1MyIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9mZTkwM2Y5Zjc4MDllYzE1M2ExMzczYWExNzY1OTY1YzdjZGNiY2E5OWE3MWZkNGY1YzZmZWNhZGY5Y2NjYTliIiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0=
+  translation: [-0.122068, 0.470139, 0.030641]
+  rotation-gauche: [0.0104718, 0.9999452, 0.0, 0.0]
+  echelle: [0.43875, 0.9375, 0.43875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: cuisse-1
+  groupe: jambe-d
+  texture: ewogICJ0aW1lc3RhbXAiIDogMTc2Mzc0Mzk2NDA3NiwKICAicHJvZmlsZUlkIiA6ICJmMjc0YzRkNjI1MDQ0ZTQxOGVmYmYwNmM3NWIyMDIxMyIsCiAgInByb2ZpbGVOYW1lIiA6ICJIeXBpZ3NlbCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9lM2RjZDY3ZmM5YTk2OWIxNGY4MTI2ZjE2NDJlZTUyMGUxZDM1Zjk3OWU4YzQ0YmFiYjhkZWJiYTc3YWMyMjM0IiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0=
+  translation: [-0.116405, 0.740474, -0.003268]
+  rotation-gauche: [0.0104618, 0.9989934, -0.043617, -0.0004568]
+  echelle: [0.46875, 0.778125, 0.46875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: tibia-2
+  groupe: jambe-g
+  texture: ewogICJ0aW1lc3RhbXAiIDogMTc2Mzc0Mzk1ODMyNiwKICAicHJvZmlsZUlkIiA6ICIzOGFlZjMxNzc5MjI0YzVhYWFmNGU5NzM2OTFmMGMxNSIsCiAgInByb2ZpbGVOYW1lIiA6ICJiYW5hbmFhcHBsZTEyMzQiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGNkNGE0NzYxMjI0YjZlOWZhYTJkNDM2MGZlM2FmNjFhM2U2MWMxOWE4MmVkZTBjZGM4NjcxY2ViMWUxZjM1MSIsCiAgICAgICJtZXRhZGF0YSIgOiB7CiAgICAgICAgIm1vZGVsIiA6ICJzbGltIgogICAgICB9CiAgICB9CiAgfQp9
+  translation: [0.122068, 0.470139, 0.030641]
+  rotation-gauche: [-0.0104718, 0.9999452, 0.0, 0.0]
+  echelle: [0.43875, 0.9375, 0.43875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: cuisse-2
+  groupe: jambe-g
+  texture: ewogICJ0aW1lc3RhbXAiIDogMTc2Mzg4OTQ2Mzc1OSwKICAicHJvZmlsZUlkIiA6ICJmZDJlZDMzMzI0Mjk0ZThmOWVlZGNiN2RhMWJiNzlkZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJkcmFtYWdnIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzlkNjEwYTYzNDQyZjA3YmQ1M2JkYzUyOGY0ZWE2NDAyZDk3NGNjYjQ3ZTMwYTIzNGY0MjYxOGU4OWYzZDY0NmMiLAogICAgICAibWV0YWRhdGEiIDogewogICAgICAgICJtb2RlbCIgOiAic2xpbSIKICAgICAgfQogICAgfQogIH0KfQ==
+  translation: [0.116405, 0.740474, -0.003268]
+  rotation-gauche: [-0.0104618, 0.9989934, -0.043617, 0.0004568]
+  echelle: [0.46875, 0.778125, 0.46875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: tete
+  groupe: tete
+  texture: ewogICJ0aW1lc3RhbXAiIDogMTc2Mzc0MzkzNzMyNiwKICAicHJvZmlsZUlkIiA6ICIxMzA1ODk0NWNjZWQ0MzQwYTQ2ZDhhNDE4OTk3NDMzNCIsCiAgInByb2ZpbGVOYW1lIiA6ICJlbGRlZGlhbWFudGUiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjA1MzZiOGVlODRkNDdmMGFmNTFjMTUyNGY3YTU3NWIyYjkxYmFmMGY5MmJkZjk3NTMwNDRiMmYyMThmNWJmZCIsCiAgICAgICJtZXRhZGF0YSIgOiB7CiAgICAgICAgIm1vZGVsIiA6ICJzbGltIgogICAgICB9CiAgICB9CiAgfQp9
+  translation: [0.0, 1.927163, 0.257644]
+  rotation-gauche: [0.0, 0.9968828, 0.0788964, 0.0]
+  echelle: [0.9375, 0.9375, 0.9375]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: avant-bras-1
+  groupe: bras-d
+  texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjg5YzJlNTE2ZjBhMzYxY2RhZjlhYzBhOTU1YmI3MjZjMWRmZWEyOWJhNDY0MGE2NDc1Yjk0OWI0MGQ3MTE2In19fQ==
+  translation: [-0.478261, 1.101181, 0.22643]
+  rotation-gauche: [0.0458889, -0.3948908, 0.7666169, 0.504236]
+  echelle: [0.46875, 0.9375, 0.43875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: bras-1
+  groupe: bras-d
+  texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2FiNmVlMzA1MDEyOWY1MmZmYzcyYzU0YWI2M2Q0MTE1MmMwZTI0MGIzMzExYTYyOGUzNGM4YjNjMGIxMjZiNSJ9fX0=
+  translation: [-0.335636, 1.331081, 0.013222]
+  rotation-gauche: [0.2776119, 0.7859657, -0.3548213, -0.4234282]
+  echelle: [0.43875, 0.703125, 0.46875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: avant-bras-2
+  groupe: bras-g
+  texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNmRlNmFjZDg4YTZkOGRmNzM2NjIzZDhlMWVkMmU4ZTUwZWNmZThiOTYxMjM3ZTQwZTc0Yjc4M2M1YWJmZWU0OSJ9fX0=
+  translation: [0.478261, 1.101181, 0.22643]
+  rotation-gauche: [-0.0458889, -0.3948908, 0.7666169, -0.504236]
+  echelle: [0.46875, 0.9375, 0.43875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: bras-2
+  groupe: bras-g
+  texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjUyMzlmYjgwZTM0ZTBlNmQyODE5OGNiYjliMTY1NjQ1YTFhODI3Zjg2ZTRlMDIxMGJiYTFmOTQxZmYyNTQ1MiJ9fX0=
+  translation: [0.335636, 1.331081, 0.013222]
+  rotation-gauche: [-0.2776119, 0.7859657, -0.3548213, 0.4234282]
+  echelle: [0.43875, 0.703125, 0.46875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: cou
+  groupe: buste
+  texture: ewogICJ0aW1lc3RhbXAiIDogMTc2Mzc0Mzk2NDA3NiwKICAicHJvZmlsZUlkIiA6ICJmMjc0YzRkNjI1MDQ0ZTQxOGVmYmYwNmM3NWIyMDIxMyIsCiAgInByb2ZpbGVOYW1lIiA6ICJIeXBpZ3NlbCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9lM2RjZDY3ZmM5YTk2OWIxNGY4MTI2ZjE2NDJlZTUyMGUxZDM1Zjk3OWU4YzQ0YmFiYjhkZWJiYTc3YWMyMjM0IiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0=
+  translation: [0.0, 1.493426, 0.195099]
+  rotation-gauche: [0.0, 0.9832813, 0.1820933, 0.0]
+  echelle: [0.4, 0.375, 0.3125]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: poitrine
+  groupe: buste
+  texture: ewogICJ0aW1lc3RhbXAiIDogMTc2Mzc0Mzk0Nzg5MCwKICAicHJvZmlsZUlkIiA6ICIxNjUzZmU5OTY2ODY0M2U4YmY4M2Q5MTljM2FmYzdlNiIsCiAgInByb2ZpbGVOYW1lIiA6ICJDYW1lbGlvbl9UZWNoeSIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9lZDM1ZDk5N2M0OGM2OTE1YzA5YWQxOGZjNzM2MmUyYjE0ODdkY2FkNGE2MWY3OWRiZTAyYzZhZjNkM2Q2NTc0IiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0=
+  translation: [0.0, 1.37088, 0.148099]
+  rotation-gauche: [0.0, 0.9832813, 0.1820933, 0.0]
+  echelle: [0.9375, 0.54375, 0.46875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+- nom: ventre
+  groupe: corps
+  texture: ewogICJ0aW1lc3RhbXAiIDogMTc2Mzc0Mzk0MjY3MiwKICAicHJvZmlsZUlkIiA6ICJkYjQwYmNjNWUzMDE0ZmZjOGVlOWQxNDU5MTcyYjdhNCIsCiAgInByb2ZpbGVOYW1lIiA6ICJhWGUxOCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9jNThiMmMyMjcwOTU0OTkzMmQ1YmNlMDk5MjM5ZDFlZWFiYzI3ZWMxYjg2MDAyZDc1MWExNTJhYjgyNDlhNjM0IiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0=
+  translation: [0.0, 1.152048, 0.06417]
+  rotation-gauche: [0.0, 0.9975641, 0.0697565, 0.0]
+  echelle: [0.9075, 0.9375, 0.43875]
+  rotation-droite: [0.0, 0.0, 0.0, 1.0]
+pivots:
+  hanche-d: [-0.117, 0.703, 0.0]
+  hanche-g: [0.117, 0.703, 0.0]
+  epaule-d: [-0.352, 1.289, 0.12]
+  epaule-g: [0.352, 1.289, 0.12]
+  cou: [0.0, 1.506, 0.1]
+  taille: [0.0, 0.703, 0.0]

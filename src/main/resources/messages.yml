@@ -87,6 +87,15 @@ clicker:
     # Le petit « z » au-dessus d'un bonhomme endormi
     z: "&7z"
 
+# Grinch voleur (grinch dans config.yml) : {coups}, {objectif}, {reste} (barre), {boules}, {max}.
+grinch:
+  titre: "&a&lLe Grinch !"
+  sous-titre: "&7Il vole les carottes, touche-le pour gagner des boules"
+  barre: "&aLe Grinch &8• &7{coups}/{objectif} coups &8• &7il s'enfuit dans {reste}"
+  barre-joueur: "&aGrinch &8• &7tes coups &e{coups} &8• &f+{boules} boules &7({max} au plus)"
+  gain-attrape: "&7&l« &c&lSH &8&l» &fGrinch attrapé &8• &7tu l'as touché &e{coups} &7fois\n&8 • &f+{boules} boules de neige magiques"
+  gain-fuite: "&7&l« &c&lSH &8&l» &fGrinch enfui &8• &7tu l'as touché &e{coups} &7fois\n&8 • &f+{boules} boules de neige magiques"
+
 # Tempête de neige (tempete dans config.yml) : {multiplicateur}, {minutes}, {reste} (barre), {secondes} (bientot),
 # {heure} (fin : prochaine tempête).
 tempete:
@@ -723,6 +732,11 @@ admin:
   tempete-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents tempete start [minutes] &7ou &estop"
   tempete-lancee: "&7&l« &e&lSH &8&l» &7Tempête de neige lancée pour {minutes} min."
   tempete-arretee: "&7&l« &e&lSH &8&l» &7Tempête de neige arrêtée."
+  grinch-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents grinch start &7ou &estop"
+  grinch-lance: "&7&l« &e&lSH &8&l» &7Le Grinch arrive au village."
+  grinch-impossible: "&7&l« &e&lSH &8&l» &7Le Grinch est déjà là, ou il n'y a pas de bonhomme ni de modèle."
+  grinch-arrete: "&7&l« &e&lSH &8&l» &7Le Grinch s'enfuit."
+  grinch-absent: "&7&l« &e&lSH &8&l» &7Le Grinch n'est pas au village."
   source-inconnue: "&7&l« &c&lSH &8&l» &7La source &c{source} &7n'existe pas."
   flocons-fait: "&7&l« &a&lSH &8&l» &a{joueur} &7reçoit &b{verse} ❄ &7(&f{montant} &7de base, {source})."
   multiplicateur-usage: "&7&l« &e&lSH &8&l» &7Tape &e/shchristmaspresents multiplicateur <facteur> <minutes>"

@@ -59,6 +59,12 @@ Le moteur de Noël d'Opale. Tout tourne autour d'une horloge à l'heure de Paris
 - **Tempête de neige** chaque heure (`tempete:`) : les clics comptent double pendant 10 min, un nuage se forme au-dessus
   de chaque bonhomme, les flocons tombent, des rafales passent, la neige s'accumule sur les bonhommes, puis ils se
   secouent. Barre de boss pour le monde des bonhommes, annonce à tout le serveur par `commandes-debut`.
+- **Grinch voleur** (`grinch:`) : quelques fois par jour, à une heure tirée au sort (la même pour tout le jour, même
+  après un redémarrage, jamais pendant une tempête ni un créneau interdit), il est annoncé à tout le serveur, puis
+  arrive au village, marche lentement d'un bonhomme à l'autre et vole leur carotte. Les joueurs le touchent : chacun
+  gagne des boules selon ses propres coups (comptés au plus quelques fois par seconde, plafonnés), donc un autoclic ne
+  rafle rien de plus. Attrapé, il rend les carottes ; sinon il s'enfuit et elles reviennent. Modèle :
+  `modeles/grinch.yml` (les têtes du PNJ de la boutique), copié du jar au premier démarrage.
 
 Les actions datées de l'évènement (ouverture du village, Veillée, Drop final…) sont dans `actions:` et `chaque-jour:` :
 chacune ne part qu'une fois, même après un redémarrage, et celle qui tombe pendant un arrêt part au démarrage si son
@@ -109,6 +115,7 @@ Chaque sous-commande de `/shchristmaspresents` a sa permission `shchristmasprese
 | `bilan` | Bilan dans `bilan-<date>.yml` et en console |
 | `tous [monde] <commande>` | Une commande console par joueur en ligne (`{joueur}`) |
 | `tempete start [minutes]\|stop` | Lance la tempête de neige des bonhommes (10 min par défaut) ou l'arrête |
+| `grinch start\|stop` | Le Grinch voleur arrive tout de suite, ou s'enfuit |
 
 ## Permissions
 
@@ -135,6 +142,7 @@ Chaque sous-commande de `/shchristmaspresents` a sa permission `shchristmasprese
 | `shchristmaspresents.admin.bilan` | Écrire le bilan de l'évènement avec `/shchristmaspresents bilan`. | `op` |
 | `shchristmaspresents.admin.tous` | Lancer une commande pour chaque joueur en ligne avec `/shchristmaspresents tous`. | `op` |
 | `shchristmaspresents.admin.tempete` | Lancer ou arrêter la tempête de neige des bonhommes avec `/shchristmaspresents tempete`. | `op` |
+| `shchristmaspresents.admin.grinch` | Faire venir ou partir le Grinch voleur avec `/shchristmaspresents grinch`. | `op` |
 
 ## Placeholders
 
@@ -171,6 +179,7 @@ plugins/SHChristmasPresents/
 ├── <a href="src/main/resources/config.yml">config.yml</a>
 ├── <a href="src/main/resources/messages.yml">messages.yml</a>
 ├── bonhommes.yml     places des bonhommes de neige clicker (écrit par createclicker / removeclicker)
+├── modeles/grinch.yml  le Grinch voleur (têtes peintes, transformations, pivots des membres)
 └── models/          modèles BDEngine des cadeaux du village
 </pre>
 

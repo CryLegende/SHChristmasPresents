@@ -970,3 +970,67 @@ tempete:
   ciel-sombre:
     actif: false
     heure: 13000
+
+# Grinch voleur : passages-par-jour fois par jour, à une heure tirée au sort entre heure-min et heure-max (la même pour
+# tout le jour, même après un redémarrage ; au moins ecart-min-minutes entre deux), jamais pendant une tempête
+# (eviter-tempete-minutes de marge) ni dans un créneau interdit (tournois...). commandes-annonce part
+# annonce-avant-secondes avant ({minutes}), commandes-arrivee à son arrivée. Il arrive à distance-depart blocs des
+# bonhommes, marche lentement (vitesse, blocs par seconde) de l'un à l'autre et vole leur carotte, puis se promène ; au
+# bout de duree-secondes, il s'enfuit (vitesse-fuite) et les carottes reviennent 10 s plus tard. Les joueurs le
+# touchent : un coup compte au plus coups-par-seconde fois par seconde et par joueur, et compte aussi comme un clic au
+# bonhomme. Il est attrapé à objectif.base coups, ou objectif.par-joueur × participants si c'est plus. Chacun gagne une
+# boule tous les recompense.coups-par-boule coups (recompense.boules-max au plus), et recompense.bonus-attrape s'il est
+# attrapé avec au moins coups-min-bonus coups : personne ne rafle tout. commandes-attrape et commandes-fuite :
+# {joueurs} récompensés et {boules} données. Commande du staff : /shchristmaspresents grinch start | stop. Modèle :
+# modeles/grinch.yml (copié du jar à la première fois).
+grinch:
+  actif: true
+  passages-par-jour: 3
+  heure-min: 10
+  heure-max: 23
+  ecart-min-minutes: 60
+  eviter-tempete-minutes: 3
+  creneaux-interdits:
+    - "16:55-17:10"
+    - "21:10-21:25"
+  phases:
+    - village
+  annonce-avant-secondes: 120
+  duree-secondes: 150
+  distance-depart: 12
+  vitesse: 1.0
+  vitesse-fuite: 2.6
+  coups-par-seconde: 2.5
+  objectif:
+    base: 60
+    par-joueur: 60
+  recompense:
+    coups-par-boule: 4
+    boules-max: 25
+    bonus-attrape: 5
+    coups-min-bonus: 10
+  commandes-annonce:
+    - 'sbc &7&l« &c&lSH &8&l» &fLe &aGrinch &farrive au village de Noël dans {minutes} min !\n&7Il vient voler les carottes des bonhommes &e[/warp christmas]'
+  commandes-arrivee:
+    - 'sbc &7&l« &c&lSH &8&l» &fLe &aGrinch &fvole les carottes des bonhommes !\n&7Touche-le pour gagner des boules de neige &e[/warp christmas]'
+  commandes-attrape:
+    - 'sbc &7&l« &c&lSH &8&l» &fLe &aGrinch &fest attrapé, les carottes sont rendues !\n&7{joueurs} joueur(s) ont gagné {boules} boules de neige'
+  commandes-fuite:
+    - 'sbc &7&l« &c&lSH &8&l» &fLe &aGrinch &fs''est enfui avec les carottes !\n&7Elles reviennent vite, il repassera plus tard'
+  # Barre de boss du passage (texte grinch.barre), pour les joueurs du monde des bonhommes.
+  barre:
+    couleur: green
+    style: notched_10
+  # rire : à son arrivée et quand il s'enfuit (son du monde) ; vol : à chaque carotte volée ; coup : à celui qui le
+  # touche (coup compté).
+  sons:
+    rire: "ENTITY_WITCH_CELEBRATE 1 0.7"
+    vol: "ENTITY_ITEM_PICKUP 1 0.8"
+    coup: "ENTITY_PLAYER_ATTACK_WEAK 0.7 1.2"
+  particules:
+    coup:
+      - "SNOWFLAKE 6 0.2 0.3 0.2 0.08"
+    vol:
+      - "HAPPY_VILLAGER 6 0.2 0.2 0.2 0"
+    depart:
+      - "CLOUD 20 0.4 0.6 0.4 0.03"

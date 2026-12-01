@@ -111,6 +111,17 @@ final class Tempete {
         return active ? r.multiplicateur() : 1;
     }
 
+    /** Vrai si cette minute de l'heure tombe dans la tempête prévue, marge comprise de chaque côté. */
+    boolean dansFenetre(int minute, int marge) {
+        if (r == null || !r.actif()) {
+            return false;
+        }
+        int debut = r.minuteDebut() - marge;
+        int longueur = r.dureeMinutes() + 2 * marge;
+        int ecart = Math.floorMod(minute - debut, 60);
+        return longueur >= 60 || ecart < longueur;
+    }
+
     /** Fin de la tempête en cours, ou null. */
     ZonedDateTime fin() {
         return active ? fin : null;

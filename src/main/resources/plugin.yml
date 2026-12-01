@@ -15,7 +15,7 @@ commands:
     description: Administration de l'évènement de Noël
     aliases: [xmas, scp]
     usage: /shchristmaspresents <sous-commande>
-    permission: shchristmaspresents.admin.give;shchristmaspresents.admin.setregion;shchristmaspresents.admin.createclicker;shchristmaspresents.admin.removeclicker;shchristmaspresents.admin.listclickers;shchristmaspresents.admin.reload;shchristmaspresents.admin.info;shchristmaspresents.admin.flocons;shchristmaspresents.admin.multiplicateur;shchristmaspresents.admin.compteur;shchristmaspresents.admin.tampon;shchristmaspresents.admin.acheter;shchristmaspresents.admin.sapin;shchristmaspresents.admin.drop;shchristmaspresents.admin.horloge;shchristmaspresents.admin.bilan;shchristmaspresents.admin.tous;shchristmaspresents.admin.tempete
+    permission: shchristmaspresents.admin.give;shchristmaspresents.admin.setregion;shchristmaspresents.admin.createclicker;shchristmaspresents.admin.removeclicker;shchristmaspresents.admin.listclickers;shchristmaspresents.admin.reload;shchristmaspresents.admin.info;shchristmaspresents.admin.flocons;shchristmaspresents.admin.multiplicateur;shchristmaspresents.admin.compteur;shchristmaspresents.admin.tampon;shchristmaspresents.admin.acheter;shchristmaspresents.admin.sapin;shchristmaspresents.admin.drop;shchristmaspresents.admin.horloge;shchristmaspresents.admin.bilan;shchristmaspresents.admin.tous;shchristmaspresents.admin.tempete;shchristmaspresents.admin.grinch
   calendrier:
     description: Calendrier de l'Avent
     aliases: [avent]
@@ -67,6 +67,7 @@ permissions:
       shchristmaspresents.admin.bilan: true
       shchristmaspresents.admin.tous: true
       shchristmaspresents.admin.tempete: true
+      shchristmaspresents.admin.grinch: true
   shchristmaspresents.admin.give:
     description: Donner des boules de neige magiques avec /shchristmaspresents give
     default: op
@@ -120,4 +121,7 @@ permissions:
     default: op
   shchristmaspresents.admin.tempete:
     description: Lancer ou arrêter la tempête de neige des bonhommes avec /shchristmaspresents tempete
+    default: op
+  shchristmaspresents.admin.grinch:
+    description: Faire venir ou partir le Grinch voleur avec /shchristmaspresents grinch
     default: op
