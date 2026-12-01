@@ -31,14 +31,14 @@ final class Bonhomme extends Objet3D {
     interface Ecoute {
         void clic(Bonhomme bonhomme, Player joueur);
 
-        /** Le bonhomme vient d'être envoyé à ce joueur (son contour de réveillé, s'il l'est pour lui). */
+        /** Le bonhomme vient d'être envoyé à ce joueur (le contour de son écharpe ×2, s'il l'a pour lui). */
         void montre(Bonhomme bonhomme, Player joueur);
     }
 
     /** Réglages du comportement (config.yml, clicker.vivant et clicker.saut). */
-    record Reglages(int suiviTicks, float angleMax, int sommeilTicks, int agiteParSeconde, double distanceAutres,
+    record Reglages(double distanceRegard, float angleMax, int sommeilTicks, int agiteParSeconde, double distanceAutres,
                     int intervalleAutres, Component z) {
-        static final Reglages DEFAUT = new Reglages(100, 60, 1200, 8, 24, 30, Component.text("z"));
+        static final Reglages DEFAUT = new Reglages(8, 60, 1200, 8, 24, 30, Component.text("z"));
     }
 
     private static final int SECOUSSE = 24;
@@ -66,9 +66,9 @@ final class Bonhomme extends Objet3D {
     private float nez = 1;
     private long secousseA = Long.MIN_VALUE / 2;
     private long dernierClic;
-    private UUID cible;
-    private float teteCible;
     private boolean dort;
+    /** Poses de la tête déjà envoyées à chaque joueur (chacun voit le bonhomme le regarder, lui). */
+    private final Map<UUID, Affine[]> teteVue = new HashMap<>();
     private ModeleBonhomme.Pose courante = new ModeleBonhomme.Pose();
 
     Bonhomme(World monde, double x, double y, double z, float lacet, float echelle, int portee, ModeleBonhomme modele,
@@ -122,7 +122,7 @@ final class Bonhomme extends Objet3D {
         secousseA = tick();
     }
 
-    /** Contour de l'écharpe chez ce joueur (bonhomme réveillé pour lui). */
+    /** Contour de l'écharpe chez ce joueur (écharpe ×2 pour lui). */
     void lueurEcharpe(Player joueur, boolean active, int couleur) {
         for (int i : modele.echarpe) {
             lueurPour(joueur, i, active, couleur);
@@ -161,7 +161,7 @@ final class Bonhomme extends Objet3D {
         ecoute.montre(this, joueur);
     }
 
-    /** Un clic a compté : la tête se tourne vers le joueur, le bonhomme se réveille et saute. */
+    /** Un clic a compté : le bonhomme se réveille s'il dormait et saute. */
     void clique(Player joueur) {
         long t = tick();
         dernierClic = t;
@@ -169,8 +169,6 @@ final class Bonhomme extends Objet3D {
         while (!clicsRecents.isEmpty() && t - clicsRecents.peekFirst() > 20) {
             clicsRecents.pollFirst();
         }
-        cible = joueur.getUniqueId();
-        teteCible = angleVers(joueur.getLocation());
         if (dort) {
             reveiller();
         }
@@ -178,22 +176,19 @@ final class Bonhomme extends Objet3D {
     }
 
     private void sauter(Player cliqueur, long t) {
-        ModeleBonhomme.Pose base = courante;
-        Affine[] ecrase = placees(ModeleBonhomme.ecrase(base));
-        Affine[] etire = null;
         double d2max = reglages.distanceAutres() * reglages.distanceAutres();
         for (Player v : List.copyOf(spectateurs())) {
             UUID u = v.getUniqueId();
             Long dernier = sauts.get(u);
+            // Chacun voit le saut avec la tête tournée vers lui
+            ModeleBonhomme.Pose base = vue(v, courante);
             if (u.equals(cliqueur.getUniqueId())) {
                 if (dernier != null && t - dernier < 4) {
                     continue;
                 }
-                if (etire == null) {
-                    etire = placees(ModeleBonhomme.etire(base));
-                }
                 sauts.put(u, t);
-                jouerPour(v, List.of(new Image(0, ecrase, 2), new Image(2, etire, 3)), 4);
+                jouerPour(v, List.of(new Image(0, placees(ModeleBonhomme.ecrase(base)), 2),
+                        new Image(2, placees(ModeleBonhomme.etire(base)), 3)), 4);
                 continue;
             }
             if (dernier != null && t - dernier < reglages.intervalleAutres()) {
@@ -205,7 +200,7 @@ final class Bonhomme extends Objet3D {
                 continue;
             }
             sauts.put(u, t);
-            jouerPour(v, List.of(new Image(0, ecrase, 2)), 4);
+            jouerPour(v, List.of(new Image(0, placees(ModeleBonhomme.ecrase(base)), 2)), 4);
         }
     }
 
@@ -305,22 +300,84 @@ final class Bonhomme extends Objet3D {
             base.teteTangage = -6;
             return ModeleBonhomme.repos(base, f, 6);
         }
-        if (cible != null && tick - dernierClic < reglages.suiviTicks()) {
-            base.teteLacet = teteCible;
-            return ModeleBonhomme.repos(base, f, 3);
-        }
         return ModeleBonhomme.repos(base, f, 9);
     }
 
-    /** Envoie aux spectateurs les pièces dont la pose a changé. */
+    /**
+     * La pose vue par ce joueur : la tête tournée vers lui s'il est assez près et que le bonhomme est réveillé (sans
+     * balancement, pour rien renvoyer tant qu'il ne bouge pas), sinon la pose commune qui regarde autour.
+     */
+    private ModeleBonhomme.Pose vue(Player v, ModeleBonhomme.Pose commune) {
+        if (dort || reglages.angleMax() <= 0) {
+            return commune;
+        }
+        Location l = v.getLocation();
+        double dx = l.getX() - x, dz = l.getZ() - z;
+        double r = reglages.distanceRegard();
+        if (dx * dx + dz * dz > r * r) {
+            return commune;
+        }
+        ModeleBonhomme.Pose p = commune.copie();
+        p.teteLacet = angleVers(l);
+        p.teteRoulis = 0;
+        return p;
+    }
+
+    /**
+     * Envoie ce qui a changé : le corps et les bras, les mêmes pour tous ; la tête, joueur par joueur (chacun voit le
+     * bonhomme le regarder, lui), sauf pendant l'animation privée d'un joueur.
+     */
     private void envoyer(ModeleBonhomme.Pose p, int ticks) {
         Affine[] a = placees(p);
         for (int i = 0; i < a.length; i++) {
-            if (envoyees[i] == null || !envoyees[i].near(a[i], TOLERANCE)) {
+            if (modele.tete[i]) {
+                poserSansEnvoi(i, a[i]);
+            } else if (envoyees[i] == null || !envoyees[i].near(a[i], TOLERANCE)) {
                 poser(i, a[i], ticks);
                 envoyees[i] = a[i];
             }
         }
+        for (Player v : spectateurs()) {
+            UUID u = v.getUniqueId();
+            if (enPrive(u)) {
+                continue;
+            }
+            Affine[] cible = placees(vue(v, p));
+            Affine[] deja = teteVue.get(u);
+            for (int i = 0; i < cible.length; i++) {
+                if (modele.tete[i] && (deja == null || !deja[i].near(cible[i], TOLERANCE))) {
+                    poserPour(v, i, cible[i], ticks);
+                }
+            }
+            teteVue.put(u, cible);
+        }
+        if (tick() % 200 < ticks && teteVue.size() > spectateurs().size()) {
+            java.util.Set<UUID> ici = new java.util.HashSet<>();
+            for (Player v : spectateurs()) {
+                ici.add(v.getUniqueId());
+            }
+            teteVue.keySet().retainAll(ici);
+        }
+    }
+
+    @Override
+    protected Affine poseArrivee(Player joueur, int piece) {
+        if (!modele.tete[piece]) {
+            return super.poseArrivee(joueur, piece);
+        }
+        Affine[] a = placees(vue(joueur, courante));
+        teteVue.put(joueur.getUniqueId(), a);
+        return a[piece];
+    }
+
+    @Override
+    protected Affine poseFinPrivee(Player joueur, int piece) {
+        if (!modele.tete[piece]) {
+            return super.poseFinPrivee(joueur, piece);
+        }
+        Affine[] a = placees(vue(joueur, courante));
+        teteVue.put(joueur.getUniqueId(), a);
+        return a[piece];
     }
 
     /** Poses de la pose donnée, placées dans le repère de l'entité (en cache : les mêmes poses reviennent sans cesse). */

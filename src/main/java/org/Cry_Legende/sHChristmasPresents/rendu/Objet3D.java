@@ -115,6 +115,21 @@ public abstract class Objet3D {
         return poses[piece];
     }
 
+    /** Pose envoyée à ce joueur quand il arrive (par défaut la pose d'arrivée commune). */
+    protected Affine poseArrivee(Player joueur, int piece) {
+        return poseArrivee(piece);
+    }
+
+    /** Pose que ce joueur retrouve à la fin de son animation privée (par défaut la pose commune). */
+    protected Affine poseFinPrivee(Player joueur, int piece) {
+        return poses[piece];
+    }
+
+    /** Change la pose commune d'une pièce sans l'envoyer (la sous-classe l'envoie elle-même, joueur par joueur). */
+    protected final void poserSansEnvoi(int piece, Affine pose) {
+        poses[piece] = pose;
+    }
+
     /** Vrai si ce joueur peut voir l'objet (un objet à un seul joueur répond faux aux autres). */
     protected boolean visiblePour(Player joueur) {
         return true;
@@ -246,7 +261,7 @@ public abstract class Objet3D {
             if (a.suivante >= a.images.size() && tick >= a.fin) {
                 it.remove();
                 for (int i = 0; i < pieces.length; i++) {
-                    Paquets.poser(p, ids[i], poses[i], a.retour);
+                    Paquets.poser(p, ids[i], poseFinPrivee(p, i), a.retour);
                 }
             }
         }
@@ -255,7 +270,7 @@ public abstract class Objet3D {
     final void montrer(Player joueur) {
         float vue = portee / 48f;
         for (int i = 0; i < ids.length; i++) {
-            Paquets.montrer(joueur, ids[i], x, y, z, pieces[i], poseArrivee(i), vue);
+            Paquets.montrer(joueur, ids[i], x, y, z, pieces[i], poseArrivee(joueur, i), vue);
         }
         if (zoneId >= 0) {
             Paquets.zone(joueur, zoneId, zoneX, zoneY, zoneZ, zoneLargeur, zoneHauteur);

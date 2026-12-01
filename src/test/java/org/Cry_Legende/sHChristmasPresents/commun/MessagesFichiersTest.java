@@ -74,8 +74,9 @@ class MessagesFichiersTest {
         assertNull(r.erreur);
         // 2.3.1 (plafond du jour) puis 2.4.0 (clicker : barre, fête, paliers, réveillé, boule dorée, classement, bonhomme
         // vivant ; tempête ; placeholder et commande de la tempête)
-        assertEquals(List.of("clicker.barre-multiplicateur", "clicker.barre-cadeau", "clicker.fete", "clicker.palier",
-                "clicker.paliers", "clicker.reveille", "clicker.doree", "clicker.classement", "clicker.vivant", "grinch", "tempete",
+        assertEquals(List.of("clicker.barre-echarpe", "clicker.barre-tempete", "clicker.barre-cadeau", "clicker.fete",
+                "clicker.palier", "clicker.paliers", "clicker.echarpe", "clicker.doree", "clicker.classement", "clicker.vivant",
+                "grinch", "tempete",
                 "flocons.gains-reduits", "flocons.plafond-atteint", "flocons.plafond-atteint-zero",
                 "placeholders.tempete-en-cours", "placeholders.tempete-prochaine", "admin.tempete-usage",
                 "admin.tempete-lancee", "admin.tempete-arretee", "admin.grinch-usage", "admin.grinch-lance",
@@ -109,7 +110,7 @@ class MessagesFichiersTest {
         String serveur = ressource("/messages-serveur-2.3.0.yml").replace("\n", "\r\n");
         FusionYaml.Resultat r = FusionYaml.completer(serveur, jar, List.of(Messages.CONTENUS));
         assertNull(r.erreur);
-        assertEquals(24, r.ajouts.size());
+        assertEquals(25, r.ajouts.size());
         assertFalse(r.texte.replace("\r\n", "").contains("\n"), "aucun LF seul");
     }
 }

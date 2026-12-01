@@ -34,8 +34,10 @@ final class ModeleBonhomme {
     private static final float CACHE = 0.001f;
 
     final Piece[] pieces;
-    /** Indices des pièces de l'écharpe (contour du bonhomme réveillé). */
+    /** Indices des pièces de l'écharpe (contour de l'écharpe ×2). */
     final int[] echarpe;
+    /** Vrai pour les pièces qui tournent avec la tête (tête, visage, chapeau, neige du chapeau). */
+    final boolean[] tete;
     /** Centre de chaque pièce dans son propre repère (yeux, nez et neige se réduisent autour de lui). */
     private final Vector3f[] centres;
     private final Vector3f[] bases;
@@ -127,6 +129,11 @@ final class ModeleBonhomme {
             bases[i] = pieces[i].matrice().transformPosition(new Vector3f(0.5f, 0f, 0.5f));
         }
         this.echarpe = e.stream().mapToInt(Integer::intValue).toArray();
+        this.tete = new boolean[pieces.length];
+        for (int i = 0; i < pieces.length; i++) {
+            String g = pieces[i].groupe();
+            tete[i] = g.startsWith("tete") || g.equals("neige-tete");
+        }
     }
 
     /** Pose de repos : le bonhomme regarde autour de lui et balance les bras (image f sur IMAGES_REPOS). */

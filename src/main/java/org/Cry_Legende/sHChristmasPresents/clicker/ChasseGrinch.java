@@ -525,7 +525,8 @@ final class ChasseGrinch {
     }
 
     private int boules(Participant p, boolean attrapeLe) {
-        int b = Math.min(r.boulesMax(), p.coups / r.coupsParBoule());
+        // Arrondi au-dessus : un seul coup donne déjà une boule, personne ne repart les mains vides
+        int b = Math.min(r.boulesMax(), (p.coups + r.coupsParBoule() - 1) / r.coupsParBoule());
         if (attrapeLe && p.coups >= r.coupsMinBonus()) {
             b += r.bonusAttrape();
         }

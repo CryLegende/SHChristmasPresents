@@ -51,10 +51,10 @@ Le moteur de Noël d'Opale. Tout tourne autour d'une horloge à l'heure de Paris
 - **Bonhommes de neige clicker** : chaque niveau donne des boules de neige magiques (la récompense monte jusqu'à
   `boules-max`, le coût d'un niveau jusqu'à `clics-max-par-niveau`), un cadeau tombe tous les quelques niveaux
   (`clicker.paliers`), et le niveau se fête au centre de l'écran (le bonhomme danse pour le joueur, des boules volent
-  de lui au joueur). Pour chaque joueur, un des bonhommes est « réveillé » (écharpe qui brille, lui seul la voit) et
-  compte double ; il change toutes les 30 à 60 s. Une **boule dorée** apparaît parfois près du bonhomme cliqué, vue du
-  seul joueur, et donne un gain tiré au sort. Le son du clic monte pendant une série (`clicker.gamme`). Le bonhomme suit
-  du regard celui qui le clique, s'agite quand on clique vite et s'endort quand personne ne vient. Le top du jour part
+  de lui au joueur). De temps en temps, l'écharpe d'un des bonhommes brille pour un joueur
+  (lui seul la voit) et ses clics y comptent double pendant 20 s (« Écharpe ×2 »). Une **boule dorée** apparaît parfois près du bonhomme cliqué, vue du
+  seul joueur, et donne un gain tiré au sort. Le son du clic monte pendant une série (`clicker.gamme`). Chaque joueur
+  proche voit le bonhomme le regarder, lui, s'agite quand on clique vite et s'endort quand personne ne vient. Le top du jour part
   en chat à la fin de chaque tempête.
 - **Tempête de neige** chaque heure (`tempete:`) : les clics comptent double pendant 10 min, un nuage se forme au-dessus
   de chaque bonhomme, les flocons tombent, des rafales passent, la neige s'accumule sur les bonhommes, puis ils se

@@ -48,8 +48,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Bonhommes de neige clicker (2.4) : chaque clic compte, chaque niveau donne des boules de neige magiques. Le bonhomme
- * réveillé de chaque joueur compte double, la tempête de chaque heure aussi, une boule dorée apparaît de temps en temps
+ * Bonhommes de neige clicker (2.4) : chaque clic compte, chaque niveau donne des boules de neige magiques. De temps en temps, l'écharpe
+ * d'un bonhomme brille pour un joueur et compte double quelques secondes, la tempête de chaque heure aussi, une boule dorée apparaît de temps en temps
  * à côté du bonhomme cliqué, un cadeau tombe tous les quelques niveaux, et le son monte pendant une série. Clics et
  * niveau par année dans shxmas_clicker (écrits en lot toutes les minutes). Les clics arrivent sur le fil principal
  * (la scène les y renvoie) ; les données d'un joueur restent verrouillées pendant leur mise à jour, les placeholders
@@ -89,17 +89,19 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
                     int palierDepuis, int palierPas, List<List<String>> palierCommandes,
                     long seriePauseMs, String gamme, int clicsParNote, float hauteurDepart, int[] notes,
                     Son cloche, float clocheDepart,
-                    boolean reveilActif, int multReveil, int reveilMin, int reveilMax, int reveilInactif, int couleurReveil,
-                    Son sonReveil, Particules particulesReveil,
+                    boolean echarpeActif, int multEcharpe, int echarpeDuree, int echarpeMin, int echarpeMax,
+                    int echarpeInactif, int couleurEcharpe, Son sonEcharpe, Particules particulesEcharpe,
                     boolean doreeActif, int doreeChance, int doreeGarantie, int doreeDuree, double doreeDistMin,
                     double doreeDistMax, double doreeHautMin, double doreeHautMax, float doreeTaille, int doreeCouleur,
                     List<Gain> gains, Son sonDoree, Son sonAttrape, Particules particulesAttrape,
                     int places, Son sonVolee) {
     }
 
-    private static final class Reveil {
-        int index;
-        long jusqua;
+    /** L'écharpe ×2 d'un joueur : index du bonhomme (-1 hors bonus), fin du bonus, prochain bonus, dernier clic. */
+    private static final class Echarpe {
+        int index = -1;
+        long fin;
+        long prochaine;
         long dernierClic;
     }
 
@@ -119,7 +121,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
     private final File fichierBonhommes;
     private final Tempete tempete;
     private final ChasseGrinch grinch;
-    private final Map<UUID, Reveil> reveils = new HashMap<>();
+    private final Map<UUID, Echarpe> echarpes = new HashMap<>();
     private final Map<UUID, BouleDoree> dorees = new HashMap<>();
     private final List<BouleDoree> departs = new ArrayList<>();
     private final List<BouleVolante> volantes = new ArrayList<>();
@@ -197,14 +199,15 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
                 notes.length == 0 ? new int[]{0} : notes,
                 Son.lire(c.getString("clicker.gamme.cloche", "BLOCK_NOTE_BLOCK_CHIME 0.3"), 0.3f, 1f),
                 (float) c.getDouble("clicker.gamme.cloche-hauteur-depart", 0.5),
-                c.getBoolean("clicker.reveille.actif", true),
-                Math.max(1, c.getInt("clicker.reveille.multiplicateur", 2)),
-                Math.max(5, c.getInt("clicker.reveille.duree-min-secondes", 30)),
-                Math.max(5, c.getInt("clicker.reveille.duree-max-secondes", 60)),
-                Math.max(10, c.getInt("clicker.reveille.inactif-secondes", 120)),
-                couleur(c.getString("clicker.reveille.couleur"), 0xFFC400),
-                Son.lire(c.getString("clicker.reveille.son-changement", "BLOCK_NOTE_BLOCK_BELL 1 1.4")),
-                Particules.lire(c.getStringList("clicker.reveille.particules"), log, "config.yml, clicker.reveille.particules"),
+                c.getBoolean("clicker.echarpe.actif", true),
+                Math.max(1, c.getInt("clicker.echarpe.multiplicateur", 2)),
+                Math.max(3, c.getInt("clicker.echarpe.duree-secondes", 20)),
+                Math.max(10, c.getInt("clicker.echarpe.intervalle-min-secondes", 90)),
+                Math.max(10, c.getInt("clicker.echarpe.intervalle-max-secondes", 180)),
+                Math.max(10, c.getInt("clicker.echarpe.inactif-secondes", 120)),
+                couleur(c.getString("clicker.echarpe.couleur"), 0xFFC400),
+                Son.lire(c.getString("clicker.echarpe.son-debut", "BLOCK_NOTE_BLOCK_BELL 1 1.4")),
+                Particules.lire(c.getStringList("clicker.echarpe.particules"), log, "config.yml, clicker.echarpe.particules"),
                 c.getBoolean("clicker.boule-doree.actif", true),
                 c.getInt("clicker.boule-doree.chance", 400),
                 c.getInt("clicker.boule-doree.garantie-clics", 700),
@@ -221,7 +224,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
                 Son.lire(c.getString("clicker.fete.son-boule", "ENTITY_ITEM_PICKUP 0.4 1.6")));
         Messages m = plugin.messages();
         reglagesBonhommes = new Bonhomme.Reglages(
-                Math.max(20, (int) Math.round(c.getDouble("clicker.vivant.suivi-secondes", 5) * 20)),
+                Math.max(0, c.getDouble("clicker.vivant.distance-regard", 8)),
                 (float) c.getDouble("clicker.vivant.angle-max", 60),
                 Math.max(200, (int) Math.round(c.getDouble("clicker.vivant.sommeil-secondes", 60) * 20)),
                 Math.max(1, c.getInt("clicker.vivant.agite-clics-par-seconde", 8)),
@@ -279,7 +282,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
 
     /**
      * Démarrage : bonhommes de bonhommes.yml (montrés par paquets), écriture toutes les minutes, reprise unique de
-     * playerdata.yml, tâche de chaque tick (tempête, bonhomme réveillé, boules dorées et boules qui volent). Les vrais
+     * playerdata.yml, tâche de chaque tick (tempête, écharpe ×2, boules dorées et boules qui volent). Les vrais
      * bonhommes de neige des versions 1.x à 2.0 (snowmen.yml) sont remplacés à leur chargement : leur place passe dans
      * bonhommes.yml, l'entité est retirée et son chunk n'est plus gardé chargé.
      */
@@ -463,7 +466,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
             scene.retirer(b);
         }
         volantes.clear();
-        reveils.clear();
+        echarpes.clear();
         ecrire();
     }
 
@@ -556,7 +559,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
         }
         scene.retirer(cible);
         bonhommes.remove(cible);
-        reveils.clear();
+        echarpes.clear();
         sauverBonhommes();
         return true;
     }
@@ -655,7 +658,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
         tempete.tic(t);
         grinch.tic(t);
         if (t % 10 == 0) {
-            ticReveils();
+            ticEcharpes();
         }
         Iterator<Map.Entry<UUID, BouleDoree>> it = dorees.entrySet().iterator();
         while (it.hasNext()) {
@@ -693,14 +696,13 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
     public void onDepart(PlayerQuitEvent event) {
         UUID uuid = event.getPlayer().getUniqueId();
         derniersClics.remove(uuid);
-        plugin.sync(() -> reveils.remove(uuid));
+        plugin.sync(() -> echarpes.remove(uuid));
     }
 
     @Override
     public void montre(Bonhomme bonhomme, Player joueur) {
-        Reveil rv = reveils.get(joueur.getUniqueId());
-        if (rv != null && rv.index < bonhommes.size() && bonhommes.get(rv.index) == bonhomme) {
-            bonhomme.lueurEcharpe(joueur, true, reglages.couleurReveil());
+        if (estEcharpe(joueur.getUniqueId(), bonhomme)) {
+            bonhomme.lueurEcharpe(joueur, true, reglages.couleurEcharpe());
         }
     }
 
@@ -713,7 +715,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
         List<Integer> niveaux = new ArrayList<>(2);
         int gain;
         int serie;
-        boolean reveille = estReveille(uuid, bonhomme);
+        boolean echarpe = estEcharpe(uuid, bonhomme);
         synchronized (d) {
             Location ici = joueur.getLocation();
             boolean bouge = d.derniere == null || !Objects.equals(d.derniere.getWorld(), ici.getWorld());
@@ -744,7 +746,7 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
             d.serie = d.dernierMs > 0 && maintenant - d.dernierMs <= r.seriePauseMs() ? d.serie + 1 : 1;
             d.dernierMs = maintenant;
             d.pseudo = joueur.getName();
-            gain = (reveille ? r.multReveil() : 1) * tempete.multiplicateur();
+            gain = (echarpe ? r.multEcharpe() : 1) * tempete.multiplicateur();
             ajouterClics(d, gain, niveaux);
             serie = d.serie;
         }
@@ -752,9 +754,9 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
         jouerClic(joueur, serie, r);
         particules.jouerPour(joueur, bonhomme.tete());
         bonhomme.clique(joueur);
-        reveilApresClic(joueur, r);
+        echarpeApresClic(joueur, r);
         doreeApresClic(joueur, d, bonhomme, r);
-        afficherBarre(joueur, d, gain);
+        afficherBarre(joueur, d, echarpe);
         classementApresClic(joueur, d);
         if (!niveaux.isEmpty()) {
             monter(joueur, niveaux, bonhomme);
@@ -807,10 +809,11 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
         return (float) Math.max(0.5, Math.min(2.0, depart * Math.pow(2, demiTons / 12.0)));
     }
 
-    private void afficherBarre(Player joueur, Donnees d, int gain) {
+    private void afficherBarre(Player joueur, Donnees d, boolean echarpe) {
         int niveau = d.niveau;
         Messages m = plugin.messages();
-        String mult = gain > 1 ? m.brut("clicker.barre-multiplicateur", "%x%", String.valueOf(gain)) : "";
+        String mult = (echarpe ? m.brut("clicker.barre-echarpe", "%x%", String.valueOf(reglages.multEcharpe())) : "")
+                + (tempete.active() ? m.brut("clicker.barre-tempete", "%x%", String.valueOf(tempete.multiplicateur())) : "");
         String cadeau = estPalier(niveau + 1) ? m.brut("clicker.barre-cadeau", "%gift%", nomPalier(niveau + 1)) : "";
         String texte = Messages.remplacer(barre == null ? "" : barre,
                 "%clicks%", Textes.nombre(d.clics), "%required%", Textes.nombre(clicsRequis(niveau + 1)),
@@ -928,70 +931,81 @@ public final class Clicker implements Listener, Bonhomme.Ecoute {
         }
     }
 
-    // ---- bonhomme réveillé
+    // ---- écharpe ×2
 
-    private boolean estReveille(UUID uuid, Bonhomme b) {
-        Reveil rv = reveils.get(uuid);
-        return rv != null && rv.index < bonhommes.size() && bonhommes.get(rv.index) == b;
+    private boolean estEcharpe(UUID uuid, Bonhomme b) {
+        Echarpe e = echarpes.get(uuid);
+        return e != null && e.index >= 0 && e.index < bonhommes.size() && bonhommes.get(e.index) == b
+                && System.currentTimeMillis() < e.fin;
     }
 
-    private void reveilApresClic(Player joueur, Reglages r) {
-        if (!r.reveilActif() || bonhommes.size() < 2) {
+    private void echarpeApresClic(Player joueur, Reglages r) {
+        if (!r.echarpeActif() || bonhommes.isEmpty()) {
             return;
         }
         long maintenant = System.currentTimeMillis();
-        Reveil rv = reveils.get(joueur.getUniqueId());
-        if (rv == null) {
-            rv = new Reveil();
-            rv.index = ThreadLocalRandom.current().nextInt(bonhommes.size());
-            rv.jusqua = maintenant + dureeReveil(r);
-            reveils.put(joueur.getUniqueId(), rv);
-            bonhommes.get(rv.index).lueurEcharpe(joueur, true, r.couleurReveil());
-        }
-        rv.dernierClic = maintenant;
+        Echarpe e = echarpes.computeIfAbsent(joueur.getUniqueId(), k -> {
+            Echarpe n = new Echarpe();
+            n.prochaine = maintenant + intervalleEcharpe(r);
+            return n;
+        });
+        e.dernierClic = maintenant;
     }
 
-    private static long dureeReveil(Reglages r) {
-        int min = Math.min(r.reveilMin(), r.reveilMax());
-        int max = Math.max(r.reveilMin(), r.reveilMax());
+    private static long intervalleEcharpe(Reglages r) {
+        int min = Math.min(r.echarpeMin(), r.echarpeMax());
+        int max = Math.max(r.echarpeMin(), r.echarpeMax());
         return 1000L * ThreadLocalRandom.current().nextInt(min, max + 1);
     }
 
-    /** Toutes les 10 ticks : changement de bonhomme réveillé, étincelles, joueurs partis. */
-    private void ticReveils() {
+    /**
+     * Toutes les 10 ticks : de temps en temps, l'écharpe d'un bonhomme brille pour un joueur qui clique (lui seul la
+     * voit) et compte double pendant quelques secondes ; puis elle s'éteint jusqu'à la prochaine fois.
+     */
+    private void ticEcharpes() {
         Reglages r = reglages;
         long maintenant = System.currentTimeMillis();
-        Iterator<Map.Entry<UUID, Reveil>> it = reveils.entrySet().iterator();
+        Iterator<Map.Entry<UUID, Echarpe>> it = echarpes.entrySet().iterator();
         while (it.hasNext()) {
-            Map.Entry<UUID, Reveil> e = it.next();
-            Reveil rv = e.getValue();
-            Player p = Bukkit.getPlayer(e.getKey());
-            if (p == null || rv.index >= bonhommes.size()) {
+            Map.Entry<UUID, Echarpe> en = it.next();
+            Echarpe e = en.getValue();
+            Player p = Bukkit.getPlayer(en.getKey());
+            if (p == null) {
                 it.remove();
                 continue;
             }
-            if (!r.reveilActif() || bonhommes.size() < 2 || maintenant - rv.dernierClic > r.reveilInactif() * 1000L) {
-                bonhommes.get(rv.index).lueurEcharpe(p, false, 0);
-                it.remove();
-                continue;
-            }
-            if (maintenant >= rv.jusqua) {
-                int ancien = rv.index;
-                int autre = ThreadLocalRandom.current().nextInt(bonhommes.size() - 1);
-                rv.index = autre >= ancien ? autre + 1 : autre;
-                rv.jusqua = maintenant + dureeReveil(r);
-                bonhommes.get(ancien).lueurEcharpe(p, false, 0);
-                Bonhomme nouveau = bonhommes.get(rv.index);
-                nouveau.lueurEcharpe(p, true, r.couleurReveil());
-                if (r.sonReveil() != null) {
-                    p.playSound(nouveau.tete(), r.sonReveil().son(), r.sonReveil().volume(), r.sonReveil().hauteur());
+            boolean allumee = e.index >= 0 && e.index < bonhommes.size();
+            if (!r.echarpeActif() || bonhommes.isEmpty() || maintenant - e.dernierClic > r.echarpeInactif() * 1000L) {
+                if (allumee) {
+                    bonhommes.get(e.index).lueurEcharpe(p, false, 0);
                 }
-                p.showTitle(Title.title(Component.empty(), plugin.messages().texte("clicker.reveille.change"),
-                        Title.Times.times(Duration.ZERO, Duration.ofMillis(1200), Duration.ofMillis(300))));
+                it.remove();
+                continue;
             }
-            Bonhomme b = bonhommes.get(rv.index);
-            if (!r.particulesReveil().vide() && b.monde().equals(p.getWorld())) {
-                r.particulesReveil().jouerPour(p, b.tete());
+            if (allumee && maintenant >= e.fin) {
+                bonhommes.get(e.index).lueurEcharpe(p, false, 0);
+                e.index = -1;
+                e.prochaine = maintenant + intervalleEcharpe(r);
+                continue;
+            }
+            if (!allumee && maintenant >= e.prochaine) {
+                e.index = ThreadLocalRandom.current().nextInt(bonhommes.size());
+                e.fin = maintenant + r.echarpeDuree() * 1000L;
+                Bonhomme b = bonhommes.get(e.index);
+                b.lueurEcharpe(p, true, r.couleurEcharpe());
+                if (r.sonEcharpe() != null) {
+                    p.playSound(b.tete(), r.sonEcharpe().son(), r.sonEcharpe().volume(), r.sonEcharpe().hauteur());
+                }
+                p.showTitle(Title.title(Component.empty(), plugin.messages().texte("clicker.echarpe.debut",
+                                "{secondes}", String.valueOf(r.echarpeDuree()), "{x}", String.valueOf(r.multEcharpe())),
+                        Title.Times.times(Duration.ZERO, Duration.ofMillis(1500), Duration.ofMillis(300))));
+                allumee = true;
+            }
+            if (allumee) {
+                Bonhomme b = bonhommes.get(e.index);
+                if (!r.particulesEcharpe().vide() && b.monde().equals(p.getWorld())) {
+                    r.particulesEcharpe().jouerPour(p, b.tete());
+                }
             }
         }
     }

@@ -805,8 +805,8 @@ clicker:
     - "SNOWFLAKE 7 0.3 0.4 0.3 0.05"
     - "ITEM_SNOWBALL 3 0.2 0.2 0.2 0.1"
   # Clics cumulés pour le niveau N : clics-niveau-1 × multiplicateur-clics^(N-1), chaque niveau coûtant au plus
-  # clics-max-par-niveau clics comptés de plus que le précédent (0 = sans limite). Un clic compte 2 sur le bonhomme
-  # réveillé, et encore 2 fois plus pendant la tempête.
+  # clics-max-par-niveau clics comptés de plus que le précédent (0 = sans limite). Un clic compte 2 sur une écharpe ×2
+  # (de temps en temps), et encore 2 fois plus pendant la tempête.
   clics-niveau-1: 70
   multiplicateur-clics: 1.22
   clics-max-par-niveau: 24000
@@ -854,17 +854,19 @@ clicker:
       - 16
     cloche: "BLOCK_NOTE_BLOCK_CHIME 0.3"
     cloche-hauteur-depart: 0.8
-  # Bonhomme réveillé : pour chaque joueur, un des bonhommes a l'écharpe qui brille (lui seul la voit) et ses clics
-  # comptent multiplicateur fois. Il change toutes les duree-min à duree-max secondes ; un joueur qui ne clique plus
-  # depuis inactif-secondes n'en a plus. Il faut au moins 2 bonhommes.
-  reveille:
+  # Écharpe ×2 : de temps en temps (toutes les intervalle-min à intervalle-max secondes de clics), l'écharpe d'un des
+  # bonhommes brille pour un joueur (lui seul la voit) pendant duree-secondes, et ses clics sur ce bonhomme comptent
+  # multiplicateur fois (texte clicker.echarpe.debut au centre de l'écran, son son-debut depuis ce bonhomme). Un joueur
+  # qui ne clique plus depuis inactif-secondes n'en a plus.
+  echarpe:
     actif: true
     multiplicateur: 2
-    duree-min-secondes: 30
-    duree-max-secondes: 60
+    duree-secondes: 20
+    intervalle-min-secondes: 90
+    intervalle-max-secondes: 180
     inactif-secondes: 120
     couleur: "#FFC400"
-    son-changement: "BLOCK_NOTE_BLOCK_BELL 1 1.4"
+    son-debut: "BLOCK_NOTE_BLOCK_BELL 1 1.4"
     particules:
       - "WAX_ON 3 0.35 0.3 0.35 0"
   # Boule dorée : une chance sur « chance » à chaque clic qui compte (à coup sûr après garantie-clics clics sans elle),
@@ -903,10 +905,11 @@ clicker:
   # Classement du jour : nombre de places montrées en chat à la fin de chaque tempête.
   classement:
     places: 3
-  # Bonhomme vivant : sa tête suit le dernier joueur qui l'a cliqué pendant suivi-secondes (angle-max degrés de chaque
-  # côté au plus), il s'agite au-delà de agite-clics-par-seconde clics, et s'endort après sommeil-secondes sans clic.
+  # Bonhomme vivant : chaque joueur à moins de distance-regard blocs le voit tourner la tête vers lui (angle-max degrés
+  # de chaque côté au plus, 0 = jamais), il s'agite au-delà de agite-clics-par-seconde clics, et s'endort après
+  # sommeil-secondes sans clic.
   vivant:
-    suivi-secondes: 5
+    distance-regard: 8
     angle-max: 60
     agite-clics-par-seconde: 8
     sommeil-secondes: 60
@@ -979,8 +982,9 @@ tempete:
 # bout de duree-secondes, il s'enfuit (vitesse-fuite) et les carottes reviennent 10 s plus tard. Les joueurs le
 # touchent : un coup compte au plus coups-par-seconde fois par seconde et par joueur, et compte aussi comme un clic au
 # bonhomme. Il est attrapé à objectif.base coups, ou objectif.par-joueur × participants si c'est plus. Chacun gagne une
-# boule tous les recompense.coups-par-boule coups (recompense.boules-max au plus), et recompense.bonus-attrape s'il est
-# attrapé avec au moins coups-min-bonus coups : personne ne rafle tout. commandes-attrape et commandes-fuite :
+# boule tous les recompense.coups-par-boule coups, arrondi au-dessus (un seul coup donne déjà une boule ;
+# recompense.boules-max au plus), et recompense.bonus-attrape s'il est attrapé avec au moins coups-min-bonus coups :
+# personne ne rafle tout et personne ne repart les mains vides. commandes-attrape et commandes-fuite :
 # {joueurs} récompensés et {boules} données. Commande du staff : /shchristmaspresents grinch start | stop. Modèle :
 # modeles/grinch.yml (copié du jar à la première fois).
 grinch:

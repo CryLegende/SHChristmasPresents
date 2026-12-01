@@ -41,10 +41,11 @@ boule:
 
 clicker:
   # Barre d'action à chaque clic : %level%, %clicks%, %required%, %next_reward% (boules du prochain niveau), %mult%
-  # (barre-multiplicateur quand le clic compte plusieurs fois, sinon rien), %gift% (barre-cadeau quand le prochain
-  # niveau est un palier, sinon rien).
+  # (barre-echarpe sur une écharpe ×2, puis barre-tempete pendant la tempête, sinon rien), %gift% (barre-cadeau quand
+  # le prochain niveau est un palier, sinon rien).
   barre: "<white>Niveau <yellow>%level%</yellow> <dark_gray>•</dark_gray> <aqua>%clicks%</aqua><gray>/%required%</gray>%mult% <dark_gray>•</dark_gray> <gray>prochain niveau</gray> <white>%next_reward% boules</white>%gift%</white>"
-  barre-multiplicateur: "<gold><bold> ×%x%</bold></gold>"
+  barre-echarpe: "<gold> • écharpe ×%x%</gold>"
+  barre-tempete: "<aqua> • tempête ×%x%</aqua>"
   barre-cadeau: "<gold> + %gift%</gold>"
   sous-titre: ""
   niveau: "<bold><gray>«</gray> <green>SH</green> <dark_gray>»</dark_gray></bold> <gray>Bravo, tu passes <green>niveau %level%</green> et tu gagnes des <white>boules de neige magiques</white> !</gray>"
@@ -65,8 +66,9 @@ clicker:
       - "une clé ordinaire"
       - "un LuckyBlock jaune"
       - "50 ❄"
-  reveille:
-    change: "&6Le bonhomme réveillé a changé de place"
+  # Écharpe ×2 (clicker.echarpe dans config.yml) : {secondes}, {x}.
+  echarpe:
+    debut: "&6Écharpe ×{x} &7sur un bonhomme pendant {secondes} s !"
   # Boule dorée : {clics} et {boules} gagnés, {joueur}.
   doree:
     gain-clics: "&6Boule dorée &8• &f+{clics} clics"
