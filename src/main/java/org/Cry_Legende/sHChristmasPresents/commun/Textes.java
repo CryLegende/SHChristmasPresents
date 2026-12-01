@@ -10,7 +10,7 @@ import java.util.Locale;
 public final class Textes {
 
     /** Espace fine insécable des milliers (« 1 250 »). */
-    public static final char ESPACE_FINE = ' ';
+    public static final char ESPACE_FINE = ' ';
 
     private static final String[] MOIS = {"janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
             "septembre", "octobre", "novembre", "décembre"};
