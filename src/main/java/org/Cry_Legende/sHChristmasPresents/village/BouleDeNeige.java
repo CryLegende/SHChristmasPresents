@@ -48,6 +48,18 @@ public final class BouleDeNeige implements Listener {
         return boule;
     }
 
+    /**
+     * La boule actuelle, même quantité, pour une boule magique d'un autre format (celle de Noël 2025 : description
+     * d'avant, même marque). Nul pour la boule actuelle et pour toute autre boule de neige, qui reste comme elle est.
+     */
+    public ItemStack actuelle(ItemStack objet) {
+        if (!est(objet)) {
+            return null;
+        }
+        ItemStack boule = creer(objet.getAmount());
+        return boule.isSimilar(objet) ? null : boule;
+    }
+
     public boolean est(ItemStack objet) {
         return objet != null && objet.hasItemMeta() && objet.getItemMeta().getPersistentDataContainer().has(cle, PersistentDataType.BYTE);
     }

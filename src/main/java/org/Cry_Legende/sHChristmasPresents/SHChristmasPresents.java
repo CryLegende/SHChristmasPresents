@@ -40,6 +40,7 @@ import org.Cry_Legende.sHChristmasPresents.village.BouleDeNeige;
 import org.Cry_Legende.sHChristmasPresents.village.CadeauxVillage;
 import org.Cry_Legende.sHChristmasPresents.village.Fermeture;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
@@ -108,6 +109,7 @@ public final class SHChristmasPresents extends JavaPlugin {
     private Recapitulatif recap;
     private Bilan bilan;
     private BouleDeNeige boules;
+    private ConversionObjets conversion;
     private CadeauxVillage village;
     private Clicker clicker;
     private Scene scene;
@@ -221,6 +223,8 @@ public final class SHChristmasPresents extends JavaPlugin {
                 drops, retour, boules, village, clicker, fermeture, listeCommandes, scene)) {
             getServer().getPluginManager().registerEvents(l, this);
         }
+        // Boules de neige magiques de Noël 2025 : remplacées par la boule actuelle, elles s'empilent avec les nouvelles
+        conversion = new ConversionObjets(this, List.of(Material.SNOWBALL), (objet, porteur) -> boules.actuelle(objet));
         enregistrer("shchristmaspresents", new CommandeAdmin(this));
         CommandesJoueur joueur = new CommandesJoueur(this);
         for (String nom : List.of("calendrier", "carte", "sapin", "flocons", "cadeau")) {
@@ -256,6 +260,9 @@ public final class SHChristmasPresents extends JavaPlugin {
     public void onDisable() {
         if (ticker != null) {
             ticker.cancel();
+        }
+        if (conversion != null) {
+            conversion.arreter();
         }
         if (drops != null) {
             drops.arreterTout();

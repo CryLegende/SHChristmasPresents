@@ -48,6 +48,9 @@ Le moteur de Noël d'Opale. Tout tourne autour d'une horloge à l'heure de Paris
   cadeau traversé s'ouvre même si la boule ne s'y arrête pas. Un clic à la main explique quoi faire. Les cadeaux se
   posent sur le vrai dessus des dalles, couches de neige et tapis, jamais sur un escalier, une barrière ou des feuilles,
   ni sous une entité. Les bonhommes de neige (block displays) bougent la tête et les bras et sautent au clic.
+- **Boules de neige magiques de Noël 2025** (description d'avant, même marque) : remplacées par la boule actuelle, même
+  quantité, même case, à la connexion (inventaire et coffre de l'End), à l'ouverture d'un conteneur, au ramassage et lors
+  d'un tour régulier des joueurs en ligne. Les deux ne restent donc pas côte à côte sans s'empiler.
 - **Bonhommes de neige clicker** : chaque niveau donne des boules de neige magiques (la récompense monte jusqu'à
   `boules-max`, le coût d'un niveau jusqu'à `clics-max-par-niveau`), un cadeau tombe tous les quelques niveaux
   (`clicker.paliers`), et le niveau se fête au centre de l'écran (le bonhomme danse pour le joueur, des boules volent
