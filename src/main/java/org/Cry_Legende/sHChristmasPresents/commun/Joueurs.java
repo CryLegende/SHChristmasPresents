@@ -1,12 +1,12 @@
 package org.Cry_Legende.sHChristmasPresents.commun;
 
+import org.Cry_Legende.sHChristmasPresents.Dons;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Map;
 import java.util.UUID;
 
 /** Recherche de joueurs par pseudo et petites aides autour du joueur. */
@@ -63,11 +63,8 @@ public final class Joueurs {
         }
     }
 
-    /** Donne l'objet, le reste tombe aux pieds du joueur. */
+    /** Donne l'objet comme /give : ce qui ne tient pas dans l'inventaire est posé sur le joueur, à son nom. */
     public static void donner(Player joueur, ItemStack objet) {
-        Map<Integer, ItemStack> reste = joueur.getInventory().addItem(objet);
-        for (ItemStack tombe : reste.values()) {
-            joueur.getWorld().dropItem(joueur.getLocation(), tombe);
-        }
+        Dons.donner(joueur, objet);
     }
 }
